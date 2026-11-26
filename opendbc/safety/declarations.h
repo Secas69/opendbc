@@ -45,6 +45,8 @@
 #define SAFETY_MG 38U
 #endif
 
+#define SAFETY_TESLA_LEGACY 39U
+
 #define GET_FLAG(value, mask) (((value) & (mask)) == (mask))
 
 // length of an RX check array; fails to compile if it has more checks than rx_status can track:
@@ -347,6 +349,9 @@ typedef struct {
   // Only Summon is currently supported due to Autopark not setting Autopark state properly
   bool tesla_autopark;
   bool tesla_autopark_prev;
+  bool tesla_legacy_stock_aeb;
+  bool tesla_legacy_stock_lkas;
+  bool tesla_legacy_stock_lkas_prev;
 
   bool volkswagen_set_button_prev;
   bool volkswagen_resume_button_prev;
@@ -430,6 +435,13 @@ typedef struct {
 
   bool tesla_fsd_14;
   uint8_t tesla_mads_screen_button_fingers;  // touch points for a MADS button press, 0 = disabled
+  bool tesla_legacy_external_panda;
+  bool tesla_legacy_hw1;
+  bool tesla_legacy_hw2;
+  bool tesla_legacy_hw3;
+  uint8_t tesla_legacy_chassis_bus;
+  uint16_t tesla_legacy_das_control_msg;
+  uint16_t tesla_legacy_di_torque1_msg;
 } SafetySetup;
 
 typedef struct {
