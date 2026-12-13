@@ -5,6 +5,22 @@ Ecu = CarParams.Ecu
 
 
 FW_VERSIONS_EXT = {
+  CAR.KIA_CEED: {
+    (Ecu.abs, 0x7d1, None): [
+      b'\xf1\x00CD ESC \r 102\x18\x08\x05 58920-J7350',
+    ],
+  },
+  CAR.KIA_NIRO_PHEV: {
+    (Ecu.eps, 0x7d4, None): [
+      b'\xf1\x00DE  MDPS C 1.00 1.08 56310G5001\x00 4DEHC108',
+    ],
+    (Ecu.fwdCamera, 0x7c4, None): [
+      b'\xf1\x00DEP MFC  AT EUR LHD 1.00 1.00 95740-G5010 170117',
+    ],
+    (Ecu.fwdRadar, 0x7d0, None): [
+      b'\xf1\x00DEhe SCC H-CUP      1.00 1.01 96400-G5000         ',
+    ],
+  },
   CAR.KIA_CEED_PHEV_2022_NON_SCC: {
     (Ecu.eps, 0x7D4, None): [
       b'\xf1\x00CD  MDPS C 1.00 1.01 56310-XX000 4CPHC101',

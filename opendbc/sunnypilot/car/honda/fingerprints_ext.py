@@ -14,11 +14,45 @@ FW_VERSIONS_EXT = {
   CAR.HONDA_ACCORD: {
     (Ecu.eps, 0x18da30f1, None): [
       b'39990-TVA,A150\x00\x00',
+      b'39990-TVL-U030\x00\x00',
+    ],
+    (Ecu.vsa, 0x18da28f1, None): [
+      b'57114-TWD-A030\x00\x00',
+    ],
+    (Ecu.srs, 0x18da53f1, None): [
+      b'77959-TWD-Z020\x00\x00',
+    ],
+    (Ecu.fwdRadar, 0x18dab0f1, None): [
+      b'36802-TWD-T020\x00\x00',
+    ],
+    (Ecu.fwdCamera, 0x18dab5f1, None): [
+      b'36161-TWD-T030\x00\x00',
     ],
   },
   CAR.HONDA_CIVIC: {
     (Ecu.eps, 0x18da30f1, None): [
       b'39990-TBA,A030\x00\x00',
+    ],
+  },
+  CAR.HONDA_CIVIC_2022: {
+    (Ecu.gateway, 0x18daeff1, None): [
+      b'38897-T61-A020\x00\x00',
+    ],
+    (Ecu.srs, 0x18da53f1, None): [
+      b'77959-T61-A930\x00\x00',
+    ],
+  },
+  CAR.HONDA_PILOT_4G_MMR: {
+    (Ecu.fwdCamera, 0x18dab5f1, None): [
+      b'8S102-T90-A130\x00\x00',
+    ],
+    (Ecu.fwdRadar, 0x18dab0f1, None): [
+      b'8S302-T90-A130\x00\x00',
+    ],
+  },
+  CAR.HONDA_ACCORD_11G: {
+    (Ecu.fwdRadar, 0x18dab0f1, None): [
+      b'8S302-30A-A050\x00\x00',
     ],
   },
   CAR.HONDA_CIVIC_BOSCH: {
