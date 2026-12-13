@@ -32,6 +32,31 @@
     ],
     "package": "All"
   },
+  "Acura MDX 2014-16": {
+    "platform": "ACURA_MDX_3G",
+    "make": "Acura",
+    "brand": "honda",
+    "model": "MDX",
+    "year": [
+      "2014",
+      "2015",
+      "2016"
+    ],
+    "package": "Advance Package"
+  },
+  "Acura MDX 2017-20": {
+    "platform": "ACURA_MDX_3G",
+    "make": "Acura",
+    "brand": "honda",
+    "model": "MDX",
+    "year": [
+      "2017",
+      "2018",
+      "2019",
+      "2020"
+    ],
+    "package": "All"
+  },
   "Acura MDX 2022-24": {
     "platform": "ACURA_MDX_4G",
     "make": "Acura",
@@ -54,6 +79,19 @@
       "2026"
     ],
     "package": "All except Type S"
+  },
+  "Acura MDX Hybrid 2017-20": {
+    "platform": "ACURA_MDX_3G",
+    "make": "Acura",
+    "brand": "honda",
+    "model": "MDX Hybrid",
+    "year": [
+      "2017",
+      "2018",
+      "2019",
+      "2020"
+    ],
+    "package": "All"
   },
   "Acura RDX 2016-18": {
     "platform": "ACURA_RDX",
@@ -88,6 +126,40 @@
       "2022",
       "2023",
       "2024"
+    ],
+    "package": "All"
+  },
+  "Acura RLX 2018": {
+    "platform": "ACURA_RLX",
+    "make": "Acura",
+    "brand": "honda",
+    "model": "RLX",
+    "year": [
+      "2018"
+    ],
+    "package": "Honda Sensing"
+  },
+  "Acura TLX 2015-17": {
+    "platform": "ACURA_TLX_1G",
+    "make": "Acura",
+    "brand": "honda",
+    "model": "TLX",
+    "year": [
+      "2015",
+      "2016",
+      "2017"
+    ],
+    "package": "Advance Package"
+  },
+  "Acura TLX 2018-20": {
+    "platform": "ACURA_TLX_1G",
+    "make": "Acura",
+    "brand": "honda",
+    "model": "TLX",
+    "year": [
+      "2018",
+      "2019",
+      "2020"
     ],
     "package": "All"
   },
@@ -199,6 +271,19 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
+  "Buick Baby Enclave 2020-23": {
+    "platform": "BUICK_BABYENCLAVE",
+    "make": "Buick",
+    "brand": "gm",
+    "model": "Baby Enclave",
+    "year": [
+      "2020",
+      "2021",
+      "2022",
+      "2023"
+    ],
+    "package": "Driver Assist Package"
+  },
   "Buick LaCrosse 2017-19": {
     "platform": "BUICK_LACROSSE",
     "make": "Buick",
@@ -246,6 +331,16 @@
     "make": "Cadillac",
     "brand": "gm",
     "model": "XT4",
+    "year": [
+      "2023"
+    ],
+    "package": "Driver Assist Package"
+  },
+  "Cadillac XT6 2023": {
+    "platform": "CADILLAC_XT6",
+    "make": "Cadillac",
+    "brand": "gm",
+    "model": "XT6",
     "year": [
       "2023"
     ],
@@ -864,6 +959,26 @@
     ],
     "package": "All"
   },
+  "Genesis G70 2024": {
+    "platform": "GENESIS_G70_2024",
+    "make": "Genesis",
+    "brand": "hyundai",
+    "model": "G70",
+    "year": [
+      "2024"
+    ],
+    "package": "All"
+  },
+  "Genesis G70 2026": {
+    "platform": "GENESIS_G70_2026",
+    "make": "Genesis",
+    "brand": "hyundai",
+    "model": "G70",
+    "year": [
+      "2026"
+    ],
+    "package": "All"
+  },
   "Genesis G80 2017": {
     "platform": "HYUNDAI_GENESIS",
     "make": "Genesis",
@@ -894,6 +1009,16 @@
       "2024"
     ],
     "package": "Highway Driving Assist II"
+  },
+  "Genesis G80 Electrified 2023": {
+    "platform": "GENESIS_G80_ELECTRIFIED_1ST_GEN",
+    "make": "Genesis",
+    "brand": "hyundai",
+    "model": "G80 Electrified",
+    "year": [
+      "2023"
+    ],
+    "package": "All"
   },
   "Genesis G90 2017-20": {
     "platform": "GENESIS_G90",
@@ -1004,6 +1129,17 @@
     ],
     "package": "Driver Alert Package II"
   },
+  "Honda Accord 2016-17": {
+    "platform": "HONDA_ACCORD_9G",
+    "make": "Honda",
+    "brand": "honda",
+    "model": "Accord",
+    "year": [
+      "2016",
+      "2017"
+    ],
+    "package": "Honda Sensing"
+  },
   "Honda Accord 2018-22": {
     "platform": "HONDA_ACCORD",
     "make": "Honda",
@@ -1027,6 +1163,16 @@
       "2023",
       "2024",
       "2025"
+    ],
+    "package": "All"
+  },
+  "Honda Accord Hybrid 2017": {
+    "platform": "HONDA_ACCORD_9G",
+    "make": "Honda",
+    "brand": "honda",
+    "model": "Accord Hybrid",
+    "year": [
+      "2017"
     ],
     "package": "All"
   },
@@ -1349,6 +1495,16 @@
     ],
     "package": "All"
   },
+  "Honda N-VAN 2018": {
+    "platform": "HONDA_NVAN",
+    "make": "Honda",
+    "brand": "honda",
+    "model": "N-VAN",
+    "year": [
+      "2018"
+    ],
+    "package": "All"
+  },
   "Honda Odyssey 2018-20": {
     "platform": "HONDA_ODYSSEY",
     "make": "Honda",
@@ -1519,6 +1675,16 @@
       "2020"
     ],
     "package": "All"
+  },
+  "Hyundai Creta 2024": {
+    "platform": "HYUNDAI_CRETA_2ND_GEN",
+    "make": "Hyundai",
+    "brand": "hyundai",
+    "model": "Creta",
+    "year": [
+      "2024"
+    ],
+    "package": "Smart Cruise Control (SCC)"
   },
   "Hyundai Custin 2023": {
     "platform": "HYUNDAI_CUSTIN_1ST_GEN",
@@ -2513,6 +2679,18 @@
     ],
     "package": "Smart Cruise Control (SCC)"
   },
+  "Kia Niro Plug-in Hybrid 2023-25": {
+    "platform": "KIA_NIRO_PHEV_2ND_GEN",
+    "make": "Kia",
+    "brand": "hyundai",
+    "model": "Niro Plug-in Hybrid",
+    "year": [
+      "2023",
+      "2024",
+      "2025"
+    ],
+    "package": "Smart Cruise Control (SCC)"
+  },
   "Kia Niro Plus EV 2024": {
     "platform": "KIA_NIRO_EV",
     "make": "Kia",
@@ -3002,6 +3180,26 @@
       "2024"
     ],
     "package": "Co-Pilot360 Plus"
+  },
+  "Lincoln Navigator (standard wheelbase) 2022": {
+    "platform": "LINCOLN_NAVIGATOR_MK4_2022",
+    "make": "Lincoln",
+    "brand": "ford",
+    "model": "Navigator (standard wheelbase)",
+    "year": [
+      "2022"
+    ],
+    "package": "Lincoln Co-Pilot360 2.0"
+  },
+  "Lincoln Navigator (standard wheelbase) 2023": {
+    "platform": "LINCOLN_NAVIGATOR_MK4",
+    "make": "Lincoln",
+    "brand": "ford",
+    "model": "Navigator (standard wheelbase)",
+    "year": [
+      "2023"
+    ],
+    "package": "Lincoln Co-Pilot360 2.0"
   },
   "MAN eTGE 2020-24": {
     "platform": "VOLKSWAGEN_CRAFTER_MK2",
