@@ -63,6 +63,12 @@ non_tested_cars = [
   GM.CHEVROLET_TRAILBLAZER_NON_ACC_2ND_GEN,
   GM.CHEVROLET_MALIBU_NON_ACC_9TH_GEN,
   GM.CADILLAC_XT5_NON_ACC_1ST_GEN,
+  # port extensions (no test route available yet)
+  HYUNDAI.GENESIS_G70_2024,
+  HYUNDAI.HYUNDAI_CRETA_2ND_GEN,
+  HONDA.ACURA_TLX_1G,
+  GM.BUICK_BABYENCLAVE,
+  FORD.LINCOLN_NAVIGATOR_MK4_2022,
 ]
 
 
@@ -422,4 +428,16 @@ routes = [
   CarTestRoute("dd919736d2352c19/000001e8--9bbd22eeec", HYUNDAI.KIA_K4_2025, segment=7),  # 2025, ccNC, LFA steering
   CarTestRoute("d2772640ef89faa3/00000143--adb1e2946a", HYUNDAI.KIA_K4_2025, segment=2),  # 2026, ccNC, LFA steering, openpilot longitudinal
   CarTestRoute("8bae07514ce06ad4/00000008--9f43d90441", CHRYSLER.RAM_HD_5TH_GEN),  # 2024 Ram HD with alt cruise buttons
+
+  # port extensions
+  CarTestRoute("12d03ad69d54ece6/00000006--066dca8213", HYUNDAI.GENESIS_G80_ELECTRIFIED_1ST_GEN),
+  CarTestRoute("3009d299eab0a822/000002d7--c7ad5ae885", HYUNDAI.GENESIS_G70_2026, segment=5),
+  CarTestRoute("9369c137569c2483/00000004--3879667fb5", HYUNDAI.KIA_NIRO_PHEV_2ND_GEN),
+  CarTestRoute("dd919736d2352c19/000001e8--9bbd22eeec", HYUNDAI.KIA_K4_2025, segment=7),  # 2025, ccNC, LFA steering
+  CarTestRoute("3792d010590cb83a/00000003--15e281760e", HONDA.ACURA_MDX_3G),  # 2020, Hybrid
+  CarTestRoute("a241dc58a68843d1/0000082b--c9d9504bef", HONDA.HONDA_ACCORD_9G),
+  CarTestRoute("c8cfa0658e0577e8/0000000b--474990aeed", HONDA.ACURA_RLX),
+  CarTestRoute("125a953f5252bf0e/00000005--6535aba935", HONDA.HONDA_NVAN, segment=6),
+  CarTestRoute("4d75208d672b99f5/00000007--8a5c00bb4d", GM.CADILLAC_XT6),
+  CarTestRoute("0e09a1daaf2c4fd2/0000023b--b04f7d6dc1", FORD.LINCOLN_NAVIGATOR_MK4, segment=0),
 ]

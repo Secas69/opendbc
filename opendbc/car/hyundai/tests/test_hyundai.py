@@ -41,7 +41,8 @@ NO_DATES_PLATFORMS = {
   CAR.HYUNDAI_KONA_2022,
 }
 
-CANFD_EXPECTED_ECUS = {Ecu.fwdCamera, Ecu.fwdRadar}
+# port extensions: the Niro PHEV 2nd gen EPS FW is required to disambiguate it from the HEV (cam/radar are shared)
+CANFD_EXPECTED_ECUS = {Ecu.fwdCamera, Ecu.fwdRadar, Ecu.eps}
 
 # CAN-only feature flags that should not appear on CAN FD platforms
 CAN_FEATURE_FLAGS = (HyundaiFlags.CLUSTER_GEARS | HyundaiFlags.TCU_GEARS | HyundaiFlags.CHECKSUM_CRC8 |
@@ -161,7 +162,9 @@ class TestHyundaiFingerprint(unittest.TestCase):
   def test_platform_code_ecus_available(self):
     # TODO: add queries for these non-CAN FD cars to get EPS
     no_eps_platforms = cars_with(HyundaiFlags.CANFD) | {CAR.KIA_SORENTO, CAR.KIA_OPTIMA_G4, CAR.KIA_OPTIMA_G4_FL, CAR.KIA_OPTIMA_H, CAR.KIA_K7_2017,
-                                    CAR.KIA_OPTIMA_H_G4_FL, CAR.HYUNDAI_SONATA_LF, CAR.HYUNDAI_TUCSON, CAR.GENESIS_G90, CAR.GENESIS_G80, CAR.HYUNDAI_ELANTRA}
+                                    CAR.KIA_OPTIMA_H_G4_FL, CAR.HYUNDAI_SONATA_LF, CAR.HYUNDAI_TUCSON, CAR.GENESIS_G90, CAR.GENESIS_G80, CAR.HYUNDAI_ELANTRA,
+                                    # port extensions: EPS FW not published yet
+                                    CAR.GENESIS_G70_2024, CAR.HYUNDAI_CRETA_2ND_GEN}
 
     # Asserts ECU keys essential for fuzzy fingerprinting are available on all platforms
     for car_model, ecus in FW_VERSIONS.items():
