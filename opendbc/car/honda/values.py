@@ -404,7 +404,7 @@ class CAR(Platforms):
     flags=HondaFlags.NIDEC_ALT_SCM_MESSAGES,
   )
   ACURA_RLX = HondaNidecPlatformConfig(
-    [],  # gasoline only; the Hybrid doc entry requires commaai/opendbc#2671
+    [HondaCarDocs("Acura RLX 2018")],  # gasoline only; the Hybrid doc entry requires commaai/opendbc#2671
     CarSpecs(wheelbase=2.85, steerRatio=18.7, centerToFrontRatio=0.43, tireStiffnessFactor=0.99),
     radar_dbc_dict('honda_odyssey_twn_2018_generated'),
     flags=HondaFlags.NIDEC_ALT_SCM_MESSAGES,
