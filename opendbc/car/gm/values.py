@@ -206,8 +206,8 @@ class CAR(Platforms):
     # steerRatio from liveParameters (learned ~14.9 over a 145 km drive).
     GMCarSpecs(wheelbase=2.86, steerRatio=15.0, centerToFrontRatio=0.4),
   )
-  # China-only vehicle, no test route available. The upstream PR lists it in the
-  # no-test-route set in opendbc/car/tests/routes.py, which this port must not modify.
+  # China-only vehicle, no test route available. Listed in non_tested_cars in
+  # opendbc/car/tests/routes.py.
   BUICK_BABYENCLAVE = GMSDGMPlatformConfig(
     [GMCarDocs("Buick Baby Enclave 2020-23", "Driver Assist Package")],
     # PR specified mass=2050, which no longer exists on CarSpecs in this opendbc version.
