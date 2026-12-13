@@ -5,6 +5,14 @@ Ecu = CarParams.Ecu
 
 
 FW_VERSIONS_EXT = {
+  CAR.JEEP_GRAND_CHEROKEE_2019: {
+    (Ecu.combinationMeter, 0x742, None): [
+      b'68454134AE',
+    ],
+    (Ecu.transmission, 0x7e1, None): [
+      b'68449258AD',
+    ],
+  },
   CAR.RAM_1500_5TH_GEN: {
     (Ecu.combinationMeter, 0x742, None): [
       b'68453485AC',
