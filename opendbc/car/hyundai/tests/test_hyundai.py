@@ -41,8 +41,7 @@ NO_DATES_PLATFORMS = {
   CAR.HYUNDAI_KONA_2022,
 }
 
-# port extensions: the Niro PHEV 2nd gen EPS FW is required to disambiguate it from the HEV (cam/radar are shared)
-CANFD_EXPECTED_ECUS = {Ecu.fwdCamera, Ecu.fwdRadar, Ecu.eps}
+CANFD_EXPECTED_ECUS = {Ecu.fwdCamera, Ecu.fwdRadar}
 
 # CAN-only feature flags that should not appear on CAN FD platforms
 CAN_FEATURE_FLAGS = (HyundaiFlags.CLUSTER_GEARS | HyundaiFlags.TCU_GEARS | HyundaiFlags.CHECKSUM_CRC8 |

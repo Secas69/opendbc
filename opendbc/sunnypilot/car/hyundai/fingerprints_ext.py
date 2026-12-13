@@ -301,17 +301,6 @@ FW_VERSIONS_EXT = {
       b'\xf1\x00IK  MFC  AT USA LHD 1.00 1.05 99211-G9500 250904',
     ],
   },
-  CAR.KIA_NIRO_PHEV_2ND_GEN: {
-    (Ecu.fwdCamera, 0x7c4, None): [
-      b'\xf1\x00SG2HMFC  AT USA LHD 1.01 1.09 99211-AT000 220801',
-    ],
-    (Ecu.fwdRadar, 0x7d0, None): [
-      b'\xf1\x00SG2_ RDR -----      1.00 1.01 99110-AT000         ',
-    ],
-    (Ecu.eps, 0x7d4, None): [
-      b'\xf1\x00SG2 MDPS C A.00 1.02 56310AT150  4SGPC102',
-    ],
-  },
   CAR.KIA_K4_2025: {
     (Ecu.fwdCamera, 0x7c4, None): [
       b'\xf1\x00CL4 MFC  AT CAN LHD 1.00 1.02 99210-GG000 240708',

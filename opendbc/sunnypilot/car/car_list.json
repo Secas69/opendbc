@@ -2670,18 +2670,6 @@
     ],
     "package": "Smart Cruise Control (SCC)"
   },
-  "Kia Niro Plug-in Hybrid 2023-25": {
-    "platform": "KIA_NIRO_PHEV_2ND_GEN",
-    "make": "Kia",
-    "brand": "hyundai",
-    "model": "Niro Plug-in Hybrid",
-    "year": [
-      "2023",
-      "2024",
-      "2025"
-    ],
-    "package": "Smart Cruise Control (SCC)"
-  },
   "Kia Niro Plus EV 2024": {
     "platform": "KIA_NIRO_EV",
     "make": "Kia",
