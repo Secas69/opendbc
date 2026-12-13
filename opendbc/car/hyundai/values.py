@@ -460,7 +460,7 @@ class CAR(Platforms):
       HyundaiCarDocs("Kia Niro EV (without HDA II) 2023-25", "All", car_parts=CarParts.common([CarHarness.hyundai_a])),
       HyundaiCarDocs("Kia Niro EV (with HDA II) 2024-25", "Highway Driving Assist II", car_parts=CarParts.common([CarHarness.hyundai_r])),
     ],
-    KIA_NIRO_EV.specs,
+    CarSpecs(wheelbase=2.72, steerRatio=13.3, tireStiffnessFactor=0.385),
     flags=HyundaiFlags.EV,
   )
   KIA_NIRO_PHEV = HyundaiPlatformConfig(
@@ -490,7 +490,11 @@ class CAR(Platforms):
   )
   KIA_NIRO_HEV_2ND_GEN = HyundaiCanFDPlatformConfig(
     [HyundaiCarDocs("Kia Niro Hybrid 2023-24", car_parts=CarParts.common([CarHarness.hyundai_a]))],
-    KIA_NIRO_EV.specs,
+    CarSpecs(wheelbase=2.72, steerRatio=13.7, tireStiffnessFactor=0.385),
+  )
+  KIA_NIRO_PHEV_2ND_GEN = HyundaiCanFDPlatformConfig(
+    [HyundaiCarDocs("Kia Niro Plug-in Hybrid 2023-25", car_parts=CarParts.common([CarHarness.hyundai_a]))],
+    CarSpecs(wheelbase=2.72, steerRatio=13.3, tireStiffnessFactor=0.385),
   )
   KIA_OPTIMA_G4 = HyundaiPlatformConfig(
     [HyundaiCarDocs("Kia Optima 2017", "Advanced Smart Cruise Control",
@@ -730,6 +734,33 @@ class CAR(Platforms):
     CarSpecs(wheelbase=2.72, steerRatio=13.4),
   )
 
+  # port extensions
+  GENESIS_G80_ELECTRIFIED_1ST_GEN = HyundaiCanFDPlatformConfig(
+    [HyundaiCarDocs("Genesis G80 Electrified 2023", "All", car_parts=CarParts.common([CarHarness.hyundai_k]))],
+    CarSpecs(wheelbase=3.01, steerRatio=14.0),
+    flags=HyundaiFlags.EV | HyundaiFlags.CANFD_RADAR_SCC,
+  )
+  GENESIS_G70_2024 = HyundaiPlatformConfig(
+    [HyundaiCarDocs("Genesis G70 2024", "All", car_parts=CarParts.common([CarHarness.hyundai_l]))],
+    CarSpecs(wheelbase=2.83, steerRatio=12.9),  # steerRatio guesstimate from G70 1st Gen platform
+    flags=HyundaiFlags.CHECKSUM_CRC8 | HyundaiFlags.CAMERA_SCC,
+  )
+  GENESIS_G70_2026 = HyundaiPlatformConfig(
+    [
+      HyundaiCarDocs("Genesis G70 2026", "All", car_parts=CarParts.common([CarHarness.hyundai_l])),
+    ],
+    CarSpecs(wheelbase=2.83, steerRatio=14.84),
+    flags=HyundaiFlags.CHECKSUM_CRC8 | HyundaiFlags.CAMERA_SCC,
+  )
+  KIA_K4_2025 = HyundaiCanFDPlatformConfig(
+    [HyundaiCarDocs("Kia K4 (without HDA II) 2025", car_parts=CarParts.common([CarHarness.hyundai_a]))],
+    CarSpecs(wheelbase=2.72, steerRatio=13.4),
+  )
+  HYUNDAI_CRETA_2ND_GEN = HyundaiPlatformConfig(
+    [HyundaiCarDocs("Hyundai Creta 2024", car_parts=CarParts.common([CarHarness.hyundai_a])), ],
+    CarSpecs(wheelbase=2.61, steerRatio=16.4),
+  )
+
 
 class Buttons:
   NONE = 0
@@ -829,6 +860,9 @@ PART_NUMBER_FW_PATTERN = re.compile(b'(?<=[0-9][.,][0-9]{2} )([0-9]{5}[-/]?[A-Z]
 
 # We've seen both ICE and hybrid for these platforms, and they have hybrid descriptors (e.g. MQ4 vs MQ4H)
 CANFD_FUZZY_WHITELIST = {CAR.KIA_SORENTO_4TH_GEN, CAR.KIA_SORENTO_HEV_4TH_GEN, CAR.KIA_K8_HEV_1ST_GEN,
+                         # TODO: also whitelist KIA_NIRO_HEV_2ND_GEN once an EPS FW sample is collected
+                         # (without it the HEV's platform codes alias to PHEV's, since cam/radar are identical)
+                         CAR.KIA_NIRO_PHEV_2ND_GEN,
                          CAR.KIA_SPORTAGE_5TH_GEN,
                          # TODO: the hybrid variant is not out yet
                          CAR.KIA_CARNIVAL_4TH_GEN}

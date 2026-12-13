@@ -260,4 +260,70 @@ FW_VERSIONS_EXT = {
       b'\xf1\x00OE2 LKAS AT EUR RHD 1.00 1.00 95740-K4200 200',
     ],
   },
+  CAR.GENESIS_G80_ELECTRIFIED_1ST_GEN: {
+    (Ecu.fwdRadar, 0x7d0, None): [
+      b'\xf1\x00RGev SCC FHCUP      1.00 1.01 99110-JI010         ',
+    ],
+    (Ecu.fwdCamera, 0x7c4, None): [
+      b'\xf1\x00RG3EMFC  AT USA LHD 1.00 1.01 99211-JI010 210419',
+      b'\xf1\x00RG3EMFC  AT USA LHD 1.00 1.02 99211-JI010 220614',
+    ],
+  },
+  CAR.GENESIS_G70_2024: {
+    (Ecu.fwdCamera, 0x7c4, None): [
+      b'\xf1\x00IK  MFC  AT USA LHD 1.00 1.02 99211-G9500 230712',
+    ],
+    (Ecu.fwdRadar, 0x7d0, None): [
+      b'\xf1\x00IKPE RDR -----      1.00 1.00 99110-G9600         ',
+    ],
+  },
+  CAR.GENESIS_G70_2026: {
+    (Ecu.fwdRadar, 0x7d0, None): [
+      b'\xf1\x00IKPE RDR -----      1.00 1.01 99110-G9600         ',
+    ],
+    (Ecu.eps, 0x7d4, None): [
+      b'\xf1\x00IK2 MDPS R 1.00 1.06 57700G9370  4IK3R106',
+    ],
+    (Ecu.fwdCamera, 0x7c4, None): [
+      b'\xf1\x00IK  MFC  AT USA LHD 1.00 1.05 99211-G9500 250904',
+    ],
+  },
+  CAR.KIA_NIRO_EV_2ND_GEN: {
+    (Ecu.transmission, 0x7e1, None): [
+      b'\xf1\x00PSBG2552  D121049\x00\x00\x00DSG2G16XXH049NS6',
+    ],
+  },
+  CAR.KIA_NIRO_PHEV_2ND_GEN: {
+    (Ecu.fwdCamera, 0x7c4, None): [
+      b'\xf1\x00SG2HMFC  AT USA LHD 1.01 1.09 99211-AT000 220801',
+    ],
+    (Ecu.fwdRadar, 0x7d0, None): [
+      b'\xf1\x00SG2_ RDR -----      1.00 1.01 99110-AT000         ',
+    ],
+    (Ecu.eps, 0x7d4, None): [
+      b'\xf1\x00SG2 MDPS C A.00 1.02 56310AT150  4SGPC102',
+    ],
+    (Ecu.transmission, 0x7e1, None): [
+      b'\xf1\x00PSBG2552  D121092\x00\x00\x00BSG2G16XXP092NS7E\xeb\x11\x05',
+    ],
+  },
+  CAR.KIA_K4_2025: {
+    (Ecu.fwdCamera, 0x7c4, None): [
+      b'\xf1\x00CL4 MFC  AT CAN LHD 1.00 1.02 99210-GG000 240708',
+      b'\xf1\x00CL4 MFC  AT USA LHD 1.00 1.02 99210-GG000 240708',
+      b'\xf1\x00CL4 MFC  AT USA LHD 1.00 1.04 99210-GG100 251205',
+    ],
+    (Ecu.fwdRadar, 0x7d0, None): [
+      b'\xf1\x00CL4_ RDR -----      1.00 1.01 99110-GG000         ',
+      b'\xf1\x00CL4_ RDR -----      1.00 1.01 99110-GG100         ',
+    ],
+  },
+  CAR.HYUNDAI_CRETA_2ND_GEN: {
+    (Ecu.fwdCamera, 0x7c4, None): [
+      b'\xf1\x00SU2BMFC  AT BRA LHD 1.00 1.00 99211-BX000 210524',
+    ],
+    (Ecu.fwdRadar, 0x7d0, None): [
+      b'\xf1\x00SU2b FCA F-CUP      1.00 1.00 99110-BX000         ',
+    ],
+  },
 }
