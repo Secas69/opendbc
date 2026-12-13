@@ -76,4 +76,121 @@ FW_VERSIONS_EXT = {
       b'28101-63B-M510\x00\x00',
     ],
   },
+  CAR.ACURA_MDX_3G: {
+    (Ecu.vsa, 0x18da28f1, None): [
+      b'57114-TRX-H130\x00\x00',
+      b'57114-TYS-A340\x00\x00',
+      b'57114-TYS-A910\x00\x00',
+      b'57114-TZ6-A810\x00\x00',
+      b'57114-TZ6-A910\x00\x00',
+    ],
+    (Ecu.fwdRadar, 0x18dab0f1, None): [
+      b'36161-TRX-A820\x00\x00',
+      b'36161-TYS-A020\x00\x00',
+      b'36161-TYT-A220\x00\x00',
+      b'36161-TZ6-A340\x00\x00',
+      b'36161-TZ6-A640\x00\x00',
+      b'36161-TZ6-A730\x00\x00',
+    ],
+    (Ecu.shiftByWire, 0x18da0bf1, None): [
+      b'54008-TRX-A710\x00\x00',
+      b'54008-TZ5-A710\x00\x00',
+      b'54008-TZ5-A911\x00\x00',
+      b'54008-TZ5-A910\x00\x00',
+      b'77959-TZ5-A110\x00\x00',
+    ],
+    (Ecu.srs, 0x18da53f1, None): [
+      b'77959-TRX-A011\x00\x00',
+      b'77959-TZ5-A110\x00\x00',
+      b'77959-TZ5-A220\x00\x00',
+    ],
+    (Ecu.gateway, 0x18daeff1, None): [
+      b'38897-TYR-A010\x00\x00',
+      b'38897-TYR-A011\x00\x00',
+      b'38897-TZ5-A110\x00\x00',
+      b'38897-TRX-A220\x00\x00',
+    ],
+    (Ecu.transmission, 0x18da1ef1, None): [
+      b'28101-5DH-A330\x00\x00',
+      b'28101-5DH-A400\x00\x00',
+      b'28101-5DH-A401\x00\x00',
+      b'28101-5NC-A310\x00\x00',
+      b'28101-5NC-A770\x00\x00',
+      b'28101-5NC-A740\x00\x00',
+      b'28103-5NC-B210\x00\x00',
+    ],
+  },
+  CAR.ACURA_TLX_1G: {
+    (Ecu.gateway, 0x18daeff1, None): [
+      b'38897-TZ4-A010\x00\x00',
+    ],
+    (Ecu.fwdRadar, 0x18dab0f1, None): [
+      b'36161-TZ4-A120\x00\x00',
+      b'36161-TZ4-A210\x00\x00',
+      b'36161-TZ7-A520\x00\x00',
+      b'36161-TZ7-A710\x00\x00',
+    ],
+    (Ecu.vsa, 0x18da28f1, None): [
+      b'57114-TZ4-A510\x00\x00',
+      b'57114-TZ4-A530\x00\x00',
+      b'57114-TZ7-A730\x00\x00',
+    ],
+    (Ecu.transmission, 0x18da1ef1, None): [
+      b'28101-5L9-A410\x00\x00',
+      b'28101-5L9-A690\x00\x00',
+    ],
+    (Ecu.shiftByWire, 0x18da0bf1, None): [
+      b'54008-TZ3-A820\x00\x00',
+      b'54008-TZ3-A830\x00\x00',
+    ],
+    (Ecu.srs, 0x18da53f1, None): [
+      b'77959-TZ3-A510\x00\x00',
+      b'77959-TZ4-A510\x00\x00',
+      b'77959-TZ7-A020\x00\x00',
+    ],
+  },
+  CAR.HONDA_ACCORD_9G: {
+    (Ecu.vsa, 0x18da28f1, None): [
+      b'57114-T2F-X840\x00\x00',
+    ],
+    (Ecu.fwdRadar, 0x18dab0f1, None): [
+      b'36161-T2F-A140\x00\x00',
+      b'36161-T3Z-A830\x00\x00',
+    ],
+    (Ecu.srs, 0x18da53f1, None): [
+      b'77959-T2F-A030\x00\x00',
+      b'77959-T3Z-A020\x00\x00',
+    ],
+    (Ecu.gateway, 0x18daeff1, None): [
+      b'38897-T3W-0130\x00\x00',
+    ],
+  },
+  CAR.ACURA_RLX: {
+    (Ecu.fwdRadar, 0x18dab0f1, None): [
+      b'36161-TY3-A150\x00\x00',
+    ],
+    (Ecu.eps, 0x18da30f1, None): [
+      b'39990-TY2-A220\x00\x00',
+    ],
+    (Ecu.srs, 0x18da53f1, None): [
+      b'77959-TY3-B110\x00\x00',
+    ],
+  },
+  CAR.HONDA_NVAN: {
+    (Ecu.eps, 0x18da30f1, None): [
+      b'39990-TXA-N020\x00\x00',
+    ],
+    (Ecu.vsa, 0x18da28f1, None): [
+      b'57114-TXA-J030\x00\x00',
+    ],
+    (Ecu.srs, 0x18da53f1, None): [
+      b'77959-TXA-J420\x00\x00',
+    ],
+    (Ecu.fwdCamera, 0x18dab5f1, None): [
+      b'36161-TXA-J050\x00\x00',
+    ],
+    (Ecu.fwdRadar, 0x18dab0f1, None): [
+      b'36802-TXA-J070\x00\x00',
+    ],
+  },
 }
