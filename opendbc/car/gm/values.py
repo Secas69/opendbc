@@ -201,6 +201,18 @@ class CAR(Platforms):
     [GMCarDocs("Cadillac XT4 2023", "Driver Assist Package")],
     GMCarSpecs(wheelbase=2.78, steerRatio=14.4, centerToFrontRatio=0.4),
   )
+  CADILLAC_XT6 = GMSDGMPlatformConfig(
+    [GMCarDocs("Cadillac XT6 2023", "Driver Assist Package")],
+    # steerRatio from liveParameters (learned ~14.9 over a 145 km drive).
+    GMCarSpecs(wheelbase=2.86, steerRatio=15.0, centerToFrontRatio=0.4),
+  )
+  # China-only vehicle, no test route available. The upstream PR lists it in the
+  # no-test-route set in opendbc/car/tests/routes.py, which this port must not modify.
+  BUICK_BABYENCLAVE = GMSDGMPlatformConfig(
+    [GMCarDocs("Buick Baby Enclave 2020-23", "Driver Assist Package")],
+    # PR specified mass=2050, which no longer exists on CarSpecs in this opendbc version.
+    GMCarSpecs(wheelbase=2.86, steerRatio=16.0, centerToFrontRatio=0.5),
+  )
   CHEVROLET_VOLT_2019 = GMSDGMPlatformConfig(
     [GMCarDocs("Chevrolet Volt 2019", "Adaptive Cruise Control (ACC) & LKAS")],
     GMCarSpecs(wheelbase=2.69, steerRatio=15.7, centerToFrontRatio=0.45),
@@ -349,7 +361,7 @@ CAMERA_ACC_CAR = {CAR.CHEVROLET_BOLT_EUV, CAR.CHEVROLET_SILVERADO, CAR.CHEVROLET
 ALT_ACCS = {CAR.GMC_YUKON}
 
 # We're integrated at the Safety Data Gateway Module on these cars
-SDGM_CAR = {CAR.CADILLAC_XT4, CAR.CHEVROLET_VOLT_2019, CAR.CHEVROLET_TRAVERSE}
+SDGM_CAR = {CAR.CADILLAC_XT4, CAR.CADILLAC_XT6, CAR.BUICK_BABYENCLAVE, CAR.CHEVROLET_VOLT_2019, CAR.CHEVROLET_TRAVERSE}
 
 STEER_THRESHOLD = 1.0
 
