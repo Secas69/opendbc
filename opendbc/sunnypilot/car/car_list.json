@@ -163,14 +163,15 @@
     ],
     "package": "All"
   },
-  "Acura TLX 2021-22": {
+  "Acura TLX 2021-23": {
     "platform": "ACURA_TLX_2G",
     "make": "Acura",
     "brand": "honda",
     "model": "TLX",
     "year": [
       "2021",
-      "2022"
+      "2022",
+      "2023"
     ],
     "package": "All"
   },
@@ -1517,7 +1518,7 @@
     ],
     "package": "Honda Sensing"
   },
-  "Honda Odyssey 2021-26": {
+  "Honda Odyssey 2021-27": {
     "platform": "HONDA_ODYSSEY_5G_MMR",
     "make": "Honda",
     "brand": "honda",
@@ -1528,7 +1529,8 @@
       "2023",
       "2024",
       "2025",
-      "2026"
+      "2026",
+      "2027"
     ],
     "package": "All"
   },
