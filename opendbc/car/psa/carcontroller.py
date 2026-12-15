@@ -11,6 +11,7 @@ class CarController(CarControllerBase):
     super().__init__(dbc_names, CP, CP_SP)
     self.packer = CANPacker(dbc_names[Bus.main])
     self.apply_angle_last = 0
+    self.lat_active_last = False
     self.status = 2
 
   def update(self, CC, CC_SP, CS, now_nanos):
@@ -20,7 +21,9 @@ class CarController(CarControllerBase):
     # lateral control
     if self.frame % 5 == 0:
       apply_angle = apply_std_steer_angle_limits(actuators.steeringAngleDeg, self.apply_angle_last, CS.out.vEgoRaw,
-                                                 CS.out.steeringAngleDeg, CC.latActive, CarControllerParams.ANGLE_LIMITS)
+                                                 CS.out.steeringAngleDeg, CC.latActive, CarControllerParams.ANGLE_LIMITS,
+                                                 lat_active_prev=self.lat_active_last)
+      self.lat_active_last = CC.latActive
 
       # EPS disengages on steering override, activation sequence 2->3->4 to re-engage
       # STATUS  -  0: UNAVAILABLE, 1: UNSELECTED, 2: READY, 3: AUTHORIZED, 4: ACTIVE

@@ -17,6 +17,7 @@ class CarController(CarControllerBase):
     super().__init__(dbc_names, CP, CP_SP)
     self.packer = CANPacker(dbc_names[Bus.pt])
     self.apply_angle_last = 0.0
+    self.lat_active_last = False
 
     # Vehicle model used for lateral limiting
     self.VM = VehicleModel(get_safety_CP())
@@ -28,7 +29,9 @@ class CarController(CarControllerBase):
 
     if self.frame % 2:
       self.apply_angle_last = apply_steer_angle_limits_vm(actuators.steeringAngleDeg, self.apply_angle_last, CS.out.vEgoRaw,
-                                                          CS.out.steeringAngleDeg, CC.latActive, CarControllerParams, self.VM)
+                                                          CS.out.steeringAngleDeg, CC.latActive, CarControllerParams, self.VM,
+                                                          lat_active_prev=self.lat_active_last)
+      self.lat_active_last = CC.latActive
 
       cntr = (self.frame // 2) % 16
       can_sends.append(bydcan.create_steering_control(self.packer, self.apply_angle_last, CC.latActive, cntr))

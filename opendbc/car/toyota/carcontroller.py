@@ -61,6 +61,7 @@ class CarController(CarControllerBase, GasInterceptorCarController):
     self.params = CarControllerParams(self.CP)
     self.last_torque = 0
     self.last_angle = 0
+    self.lat_active_last = False
     self.alert_active = False
     self.last_standstill = False
     self.standstill_req = False
@@ -136,7 +137,9 @@ class CarController(CarControllerBase, GasInterceptorCarController):
         # Angular rate limit based on speed
         self.last_angle = apply_std_steer_angle_limits(apply_angle, self.last_angle, CS.out.vEgoRaw,
                                                        CS.out.steeringAngleDeg + CS.out.steeringAngleOffsetDeg,
-                                                       CC.latActive, self.params.ANGLE_LIMITS)
+                                                       lat_active, self.params.ANGLE_LIMITS,
+                                                       lat_active_prev=self.lat_active_last)
+        self.lat_active_last = lat_active
 
     self.last_torque = apply_torque
 

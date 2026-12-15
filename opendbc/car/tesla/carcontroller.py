@@ -22,6 +22,7 @@ class CarController(CarControllerBase, CoopSteeringCarController):
     CarControllerBase.__init__(self, dbc_names, CP, CP_SP)
     CoopSteeringCarController.__init__(self)
     self.apply_angle_last = 0
+    self.lat_active_last = False
     self.packer = CANPacker(dbc_names[Bus.party])
     self.tesla_can = TeslaCAN(CP, self.packer)
 
@@ -51,7 +52,8 @@ class CarController(CarControllerBase, CoopSteeringCarController):
     if self.frame % 2 == 0:
       # Angular rate limit based on speed
       self.apply_angle_last = apply_steer_angle_limits_vm(actuators.steeringAngleDeg, self.apply_angle_last, CS.out.vEgoRaw, CS.out.steeringAngleDeg,
-                                                          lat_active, CarControllerParams, self.VM)
+                                                          lat_active, CarControllerParams, self.VM, lat_active_prev=self.lat_active_last)
+      self.lat_active_last = lat_active
       if self.CP.carFingerprint in LEGACY_CARS:
         cntr = (self.frame // 2) % 16
         can_sends.append(self.tesla_can.create_steering_control(cntr, self.apply_angle_last, lat_active))

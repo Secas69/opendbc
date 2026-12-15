@@ -119,7 +119,22 @@ def apply_meas_steer_torque_limits(apply_torque, apply_torque_last, motor_torque
 
 
 def apply_std_steer_angle_limits(apply_angle: float, apply_angle_last: float, v_ego: float, steering_angle: float,
-                                 lat_active: bool, limits: AngleSteeringLimits) -> float:
+                                 lat_active: bool, limits: AngleSteeringLimits,
+                                 lat_active_prev: bool | None = None) -> float:
+  """
+  Apply breakpoint-based angle rate limits to a desired steering angle.
+
+  Args:
+    apply_angle: desired steering angle for this frame [deg]
+    apply_angle_last: previously applied steering angle [deg]
+    v_ego: vehicle speed [m/s]
+    steering_angle: latest measured steering angle [deg]
+    lat_active: whether lateral control is active this frame
+    limits: angle steering limits
+    lat_active_prev: lat_active from the previous limiter call. When False, this is
+      the rising edge of lateral control: hold the measured steering angle for one
+      frame and anchor the rate limiter to it. None preserves legacy behavior.
+  """
   # pick angle rate limits based on wind up/down
   steer_up = apply_angle_last * apply_angle >= 0. and abs(apply_angle) > abs(apply_angle_last)
   rate_limits = limits.ANGLE_RATE_LIMIT_UP if steer_up else limits.ANGLE_RATE_LIMIT_DOWN
@@ -129,6 +144,11 @@ def apply_std_steer_angle_limits(apply_angle: float, apply_angle_last: float, v_
 
   # angle is current steering wheel angle when inactive on all angle cars
   if not lat_active:
+    new_apply_angle = steering_angle
+  elif lat_active_prev is False:
+    # Rising edge of lateral control: hold the latest measured angle for this frame
+    # so the next active frame ramps from the measurement instead of the stale
+    # last-applied angle (safety anchors desired_angle_last to the measurement while inactive).
     new_apply_angle = steering_angle
 
   return float(np.clip(new_apply_angle, -limits.STEER_ANGLE_MAX, limits.STEER_ANGLE_MAX))
@@ -148,8 +168,24 @@ def get_max_angle_vm(v_ego_raw: float, VM: VehicleModel, limits):
 
 
 def apply_steer_angle_limits_vm(apply_angle: float, apply_angle_last: float, v_ego_raw: float, steering_angle: float,
-                                lat_active: bool, limits, VM: VehicleModel) -> float:
-  """Apply jerk, accel, and safety limit constraints to steering angle."""
+                                lat_active: bool, limits, VM: VehicleModel,
+                                lat_active_prev: bool | None = None) -> float:
+  """
+  Apply jerk, accel, and safety limit constraints to steering angle.
+
+  Args:
+    apply_angle: desired steering angle for this frame [deg]
+    apply_angle_last: previously applied steering angle [deg]
+    v_ego_raw: raw vehicle speed [m/s]
+    steering_angle: latest measured steering angle [deg]
+    lat_active: whether lateral control is active this frame
+    limits: controller params exposing ANGLE_LIMITS
+    VM: vehicle model used for lateral limits
+    lat_active_prev: lat_active from the previous limiter call. When False, this is
+      the rising edge of lateral control: hold the measured steering angle for one
+      frame and anchor the limiter to it, skipping jerk/accel limiting for that
+      frame. None preserves legacy behavior.
+  """
   v_ego_raw = max(v_ego_raw, 1)
 
   # *** max lateral jerk limit ***
@@ -165,6 +201,11 @@ def apply_steer_angle_limits_vm(apply_angle: float, apply_angle_last: float, v_e
 
   # angle is current angle when inactive
   if not lat_active:
+    new_apply_angle = steering_angle
+  elif lat_active_prev is False:
+    # Rising edge of lateral control: hold the latest measured angle for this frame
+    # so the next active frame ramps from the measurement instead of the stale
+    # last-applied angle (safety anchors desired_angle_last to the measurement while inactive).
     new_apply_angle = steering_angle
 
   # prevent fault

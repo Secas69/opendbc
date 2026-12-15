@@ -21,6 +21,7 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
     self.angle_filter = FirstOrderFilter(0.0, 0.1, DT_CTRL)
 
     self.apply_angle_last = 0
+    self.lat_active_last = False
 
     self.packer = CANPacker(dbc_names[Bus.pt])
 
@@ -36,6 +37,9 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
 
     # At low speeds and at high steering angles, EPS is sensitive to jitter in angle request. Smooth to fix uncomfortable response.
     if CC.latActive:
+      if self.lat_active_last is False:
+        # Rising edge: anchor the filter to the latest measured angle for the 1-frame hold
+        self.angle_filter.x = CS.out.steeringAngleDeg
       self.angle_filter.update_alpha(float(np.interp(CS.out.vEgo, [5, 10, 20], [0.2, 0.1, 0.0])))
       self.angle_filter.update(actuators.steeringAngleDeg)
     else:
@@ -43,7 +47,9 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
 
     # windup slower
     self.apply_angle_last = apply_std_steer_angle_limits(self.angle_filter.x, self.apply_angle_last, CS.out.vEgoRaw,
-                                                         CS.out.steeringAngleDeg, CC.latActive, CarControllerParams.ANGLE_LIMITS)
+                                                         CS.out.steeringAngleDeg, CC.latActive, CarControllerParams.ANGLE_LIMITS,
+                                                         lat_active_prev=self.lat_active_last)
+    self.lat_active_last = CC.latActive
 
     lkas_max_torque = 0
     if CC.latActive:
