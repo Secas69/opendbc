@@ -24,6 +24,7 @@ static uint8_t prev_counter_rivian = IGNITION_NO_COUNTER;
 static uint8_t prev_counter_tesla = IGNITION_NO_COUNTER;
 static uint8_t prev_counter_vw_meb = IGNITION_NO_COUNTER;
 static uint8_t prev_counter_psa[3] = {IGNITION_NO_COUNTER, IGNITION_NO_COUNTER, IGNITION_NO_COUNTER};
+static int prev_counter_tesla_legacy = -1;
 
 void ignition_can_reset(void) {
   ignition_can = false;
@@ -31,6 +32,7 @@ void ignition_can_reset(void) {
   prev_counter_rivian = IGNITION_NO_COUNTER;
   prev_counter_tesla = IGNITION_NO_COUNTER;
   prev_counter_vw_meb = IGNITION_NO_COUNTER;
+  prev_counter_tesla_legacy = -1;
   for (int i = 0; i < 3; i++) {
     prev_counter_psa[i] = IGNITION_NO_COUNTER;
   }
@@ -75,7 +77,6 @@ void ignition_can_hook(const CANPacket_t *msg) {
   if (((msg->bus == 0U) || (msg->bus == 1U)) && (msg->addr == 0x348U) && (GET_LEN(msg) == 8)) {
     int counter = msg->data[6] & 0xFU;
 
-    static int prev_counter_tesla_legacy = -1;
     if ((counter == ((prev_counter_tesla_legacy + 1) % 16)) && (prev_counter_tesla_legacy != -1)) {
       // GTW_status->GTW_driveRailReq
       ignition_can = (msg->data[0] & 0x1U) != 0U;
