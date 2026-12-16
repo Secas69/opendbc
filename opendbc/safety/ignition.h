@@ -87,7 +87,7 @@ void ignition_can_hook(const CANPacket_t *msg) {
   // Tesla legacy body exception - bus 0 or bus 2. Only valid inside the tesla legacy safety mode:
   // 0x201 is SDM1 on Tesla CAN but several other brands broadcast the same id on bus 0, and this
   // rule latches ignition_can without any data check.
-  if ((current_safety_mode == SAFETY_TESLA_LEGACY) && ((msg->bus == 0U) || (msg->bus == 2U)) &&
+  if ((safety_setup.current_safety_mode == SAFETY_TESLA_LEGACY) && ((msg->bus == 0U) || (msg->bus == 2U)) &&
       (msg->addr == 0x201U) && (GET_LEN(msg) == 8)) {
     ignition_can = true;
     ignition_can_cnt = 0U;
