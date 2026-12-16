@@ -22,7 +22,7 @@ FW_VERSIONS_EXT = {
       b'ML3T-14D049-AL\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00',
     ],
     (Ecu.fwdCamera, 0x706, None): [
-      b'RJ6T-14H102-BAH\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00',
+      b'RJ6T-14H102-BAH\x00\x00\x00\x00\x00\x00\x00\x00\x00',
     ],
   },
   CAR.LINCOLN_NAVIGATOR_MK4_2022: {
@@ -36,7 +36,7 @@ FW_VERSIONS_EXT = {
       b'ML3T-14D049-AL\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00',
     ],
     (Ecu.fwdCamera, 0x706, None): [
-      b'ML3T-14H102-ABT\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00',
+      b'ML3T-14H102-ABT\x00\x00\x00\x00\x00\x00\x00\x00\x00',
     ],
   },
   CAR.FORD_EXPEDITION_MK4: {

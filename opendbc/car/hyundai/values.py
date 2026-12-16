@@ -747,10 +747,6 @@ class CAR(Platforms):
     CarSpecs(wheelbase=2.83, steerRatio=14.84),
     flags=HyundaiFlags.CHECKSUM_CRC8 | HyundaiFlags.CAMERA_SCC,
   )
-  KIA_K4_2025 = HyundaiCanFDPlatformConfig(
-    [HyundaiCarDocs("Kia K4 (without HDA II) 2025", car_parts=CarParts.common([CarHarness.hyundai_a]))],
-    CarSpecs(wheelbase=2.72, steerRatio=13.4),
-  )
   HYUNDAI_CRETA_2ND_GEN = HyundaiPlatformConfig(
     [HyundaiCarDocs("Hyundai Creta 2024", car_parts=CarParts.common([CarHarness.hyundai_a])), ],
     CarSpecs(wheelbase=2.61, steerRatio=16.4),
