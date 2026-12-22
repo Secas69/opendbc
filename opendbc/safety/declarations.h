@@ -33,6 +33,7 @@
 #define SAFETY_HYUNDAI_CANFD 28U
 #define SAFETY_RIVIAN 33U
 #define SAFETY_VOLKSWAGEN_MEB 34U
+#define SAFETY_MG 38U
 #define SAFETY_TESLA_LEGACY 39U
 
 // Safety modes available only in debug builds
@@ -43,7 +44,6 @@
 #define SAFETY_CHRYSLER_CUSW 30U
 #define SAFETY_PSA 31U
 #define SAFETY_BYD 35U
-#define SAFETY_MG 38U
 #endif
 
 #define GET_FLAG(value, mask) (((value) & (mask)) == (mask))
