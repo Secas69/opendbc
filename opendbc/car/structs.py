@@ -166,3 +166,32 @@ class CarControlSP:
 @auto_dataclass
 class CarStateSP:
   speedLimit: float = auto_field()
+  carGpsValid: bool = auto_field()
+  carGpsLatitude: float = auto_field()
+  carGpsLongitude: float = auto_field()
+  carGpsBearing: float = auto_field()
+  carGpsAccuracy: float = auto_field()
+  accFollowDistance: int = auto_field()
+  body: 'CarStateSP.Body' = field(default_factory=lambda: CarStateSP.Body())
+
+  @auto_dataclass
+  class Body:
+    # body, drivetrain and climate readouts, display only (Tesla HW1 so far). NaN or empty when the car doesn't send them.
+    valid: bool = auto_field()
+    cabinTemp: float = field(default=float('nan'))     # C
+    outsideTemp: float = field(default=float('nan'))   # C
+    accelPedal: float = field(default=float('nan'))    # 0 to 1
+    motorTorque: float = field(default=float('nan'))   # Nm, negative is regen
+    motorRpm: float = field(default=float('nan'))
+    brakeStroke: float = field(default=float('nan'))   # mm of brake pedal rod travel
+    configValid: bool = auto_field()                   # the car's configuration (below) was received
+    airSuspension: bool = auto_field()
+    dualMotor: bool = auto_field()
+    rightHandDrive: bool = auto_field()
+    country: str = auto_field()
+    parkSensorsFront: list[int] = auto_field()         # cm, left to right, 500 nothing in range, 511 off
+    parkSensorsRear: list[int] = auto_field()          # cm, left to right
+    screenHeight: int = auto_field()                  # height last picked on the screen this drive, 0 none, 1 Low to 4 Very High
+    autoHeightEnabled: bool = auto_field()
+    autoHeightAsked: int = auto_field()                # height Auto Height asked for last, 0 none yet
+    autoHeightResult: str = auto_field()               # what Auto Height did at the last shift

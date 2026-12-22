@@ -205,8 +205,7 @@ class CarControllerParams:
 
 
 class TeslaLegacyParams(IntFlag):
-  # CarParams.flags bit; TeslaFlags uses 1/2/4, so this must not start at 1
-  NO_SDM1 = 8
+  NO_SDM1 = 1
 
 
 class TeslaSafetyFlags(IntFlag):

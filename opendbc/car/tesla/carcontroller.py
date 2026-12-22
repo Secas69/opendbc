@@ -8,6 +8,11 @@ from opendbc.car.tesla.teslacan_legacy import TeslaCANRaven
 from opendbc.car.tesla.values import CarControllerParams, CANBUS, LEGACY_CARS, CAR
 from opendbc.car.vehicle_model import VehicleModel
 from opendbc.sunnypilot.car.tesla.coop_steering import CoopSteeringCarController
+from opendbc.sunnypilot.car.tesla.set_speed_follow import SetSpeedFollowController
+from opendbc.sunnypilot.car.tesla.ap_status_relay import ApStatusRelay
+from opendbc.sunnypilot.car.tesla.autopilot_off_relay import AutopilotOffRelay
+from opendbc.sunnypilot.car.tesla.auto_height import AutoHeight, heights_from_params
+from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP
 
 
 def get_safety_CP():
@@ -38,6 +43,18 @@ class CarController(CarControllerBase, CoopSteeringCarController):
       self.tesla_can = TeslaCANRaven(self.packers)
       from opendbc.car.tesla.interface import CarInterface
       self.VM = VehicleModel(CarInterface.get_non_essential_params("TESLA_MODEL_S_HW3"))
+
+    self.set_speed_follow = None
+    if CP_SP.flags & TeslaFlagsSP.SET_SPEED_FOLLOW:
+      self.set_speed_follow = SetSpeedFollowController(CANPacker(dbc_names[Bus.party]))
+
+    self.ap_status_relay = None
+    self.autopilot_off_relay = None
+    if CP.carFingerprint in (CAR.TESLA_MODEL_S_HW1, CAR.TESLA_MODEL_X_HW1):
+      self.ap_status_relay = ApStatusRelay(CANPacker(dbc_names[Bus.party]))
+      self.autopilot_off_relay = AutopilotOffRelay(CANPacker(dbc_names[Bus.party]))
+
+    self.auto_height = AutoHeight() if CP_SP.flags & TeslaFlagsSP.AUTO_HEIGHT else None
 
   def update(self, CC, CC_SP, CS, now_nanos):
     CoopSteeringCarController.update_coop_steering(self, self.CP_SP)
@@ -83,6 +100,26 @@ class CarController(CarControllerBase, CoopSteeringCarController):
           can_sends.append(self.tesla_can.create_longitudinal_command(13, 0, cntr, CS.out.vEgo, False, CS.out.gasPressed))
         else:
           can_sends.append(self.tesla_can.create_longitudinal_command(13, 0, cntr, CS.out.vEgo, False))
+
+    # The car's cruise set speed follows the speed limit (HW1)
+    if self.set_speed_follow is not None:
+      can_sends.extend(self.set_speed_follow.update(CC_SP.intelligentCruiseButtonManagement, CS))
+
+    # No side collision alarm on the cluster for openpilot's own steering (HW1)
+    if self.ap_status_relay is not None:
+      can_sends.extend(self.ap_status_relay.update(CS, lat_active))
+
+    # No "Autopilot is disabled" on the cluster for a double stalk pull (HW1)
+    if self.autopilot_off_relay is not None:
+      can_sends.extend(self.autopilot_off_relay.update(CS, CC.enabled or CC.latActive))
+
+    # The air suspension's height on the shifts into Park and Drive (HW1)
+    if self.auto_height is not None:
+      park_height, drive_height = heights_from_params(CC_SP.params)
+      engaged = CC.enabled or CC.latActive or CC_SP.mads.enabled
+      can_sends.extend(self.auto_height.update(CS.out.gearShifter, CS.out.vEgo, CS.out.gasPressed, engaged, CS.height_screen_frame,
+                                               CS.height_screen_age_s, CS.height_screen_first_bytes, park_height, drive_height))
+      CS.auto_height_status = (True, self.auto_height.height, self.auto_height.result)
 
     # TODO: HUD control
     new_actuators = actuators.as_builder()

@@ -116,6 +116,8 @@ def setup_interfaces(CI, CP: structs.CarParams, CP_SP: structs.CarParamsSP,
   _initialize_custom_longitudinal_tuning(CI, CP, CP_SP, params_dict)
   _initialize_coop_steering(CP, CP_SP, params_dict)
   _initialize_tesla_mads_screen_button(CP, CP_SP, params_dict)
+  _initialize_tesla_set_speed_follow(CP, CP_SP, params_dict)
+  _initialize_tesla_auto_height(CP, CP_SP, params_dict)
   _initialize_radar_tracks(CP, CP_SP, can_recv, can_send)
   _initialize_stop_and_go(CP, CP_SP, params_dict)
   _initialize_toyota(CP, CP_SP, params_dict)
@@ -156,6 +158,23 @@ def _initialize_tesla_mads_screen_button(CP: structs.CarParams, CP_SP: structs.C
     elif selection == MadsScreenButtonType.FIVE_FINGER:
       CP_SP.flags |= TeslaFlagsSP.MADS_SCREEN_BUTTON_5_FINGER.value
       CP_SP.safetyParam |= TeslaSafetyFlagsSP.MADS_SCREEN_BUTTON_5_FINGER
+
+
+def _initialize_tesla_set_speed_follow(CP: structs.CarParams, CP_SP: structs.CarParamsSP,
+                                       params_dict: dict[str, str]) -> None:
+  # HW1 only: the car's set speed is moved by pressing its cruise stalk, see sunnypilot/car/tesla/set_speed_follow.py
+  if CP.brand == 'tesla' and CP_SP.flags & TeslaFlagsSP.MADS_STALK:
+    if int(params_dict.get("TeslaSetSpeedFollowsLimit", 0)) == 1:
+      CP_SP.flags |= TeslaFlagsSP.SET_SPEED_FOLLOW.value
+      CP_SP.safetyParam |= TeslaSafetyFlagsSP.SET_SPEED_FOLLOW
+
+
+def _initialize_tesla_auto_height(CP: structs.CarParams, CP_SP: structs.CarParamsSP, params_dict: dict[str, str]) -> None:
+  # HW1 only: the screen's height request is copied with another height, see sunnypilot/car/tesla/auto_height.py
+  if CP.brand == 'tesla' and CP_SP.flags & TeslaFlagsSP.MADS_STALK:
+    if int(params_dict.get("TeslaAutoHeight", 0)) == 1:
+      CP_SP.flags |= TeslaFlagsSP.AUTO_HEIGHT.value
+      CP_SP.safetyParam |= TeslaSafetyFlagsSP.AUTO_HEIGHT
 
 
 def _initialize_radar_tracks(CP: structs.CarParams, CP_SP: structs.CarParamsSP,

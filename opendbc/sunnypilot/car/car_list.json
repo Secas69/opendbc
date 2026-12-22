@@ -3247,6 +3247,39 @@
     ],
     "package": "All"
   },
+  "MG 5 EV 2021-24": {
+    "platform": "MG_5_EV",
+    "make": "MG",
+    "brand": "mg",
+    "model": "5 EV",
+    "year": [
+      "2021",
+      "2022",
+      "2023",
+      "2024"
+    ],
+    "package": "All"
+  },
+  "MG ZS 2025": {
+    "platform": "MG_ZS",
+    "make": "MG",
+    "brand": "mg",
+    "model": "ZS",
+    "year": [
+      "2025"
+    ],
+    "package": "All"
+  },
+  "MG ZS EV 2022": {
+    "platform": "MG_ZS_EV",
+    "make": "MG",
+    "brand": "mg",
+    "model": "ZS EV",
+    "year": [
+      "2022"
+    ],
+    "package": "All"
+  },
   "Nissan Altima 2019-24": {
     "platform": "NISSAN_ALTIMA",
     "make": "Nissan",
@@ -3629,9 +3662,9 @@
     ],
     "package": "EyeSight Driver Assistance"
   },
-  "Å koda Fabia 2022-23": {
+  "Škoda Fabia 2022-23": {
     "platform": "SKODA_FABIA_MK4",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Fabia",
     "year": [
@@ -3640,9 +3673,9 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
-  "Å koda Kamiq 2021-23": {
+  "Škoda Kamiq 2021-23": {
     "platform": "SKODA_KAMIQ_MK1",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Kamiq",
     "year": [
@@ -3652,9 +3685,9 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
-  "Å koda Karoq 2019-23": {
+  "Škoda Karoq 2019-23": {
     "platform": "SKODA_KAROQ_MK1",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Karoq",
     "year": [
@@ -3666,9 +3699,9 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
-  "Å koda Kodiaq 2017-23": {
+  "Škoda Kodiaq 2017-23": {
     "platform": "SKODA_KODIAQ_MK1",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Kodiaq",
     "year": [
@@ -3682,9 +3715,9 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
-  "Å koda Octavia 2015-19": {
+  "Škoda Octavia 2015-19": {
     "platform": "SKODA_OCTAVIA_MK3",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Octavia",
     "year": [
@@ -3696,9 +3729,9 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
-  "Å koda Octavia RS 2016": {
+  "Škoda Octavia RS 2016": {
     "platform": "SKODA_OCTAVIA_MK3",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Octavia RS",
     "year": [
@@ -3706,9 +3739,9 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
-  "Å koda Octavia Scout 2017-19": {
+  "Škoda Octavia Scout 2017-19": {
     "platform": "SKODA_OCTAVIA_MK3",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Octavia Scout",
     "year": [
@@ -3718,9 +3751,9 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
-  "Å koda Scala 2020-23": {
+  "Škoda Scala 2020-23": {
     "platform": "SKODA_KAMIQ_MK1",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Scala",
     "year": [
@@ -3731,9 +3764,9 @@
     ],
     "package": "Adaptive Cruise Control (ACC) & Lane Assist"
   },
-  "Å koda Superb 2015-22": {
+  "Škoda Superb 2015-22": {
     "platform": "SKODA_SUPERB_MK3",
-    "make": "Å koda",
+    "make": "Škoda",
     "brand": "volkswagen",
     "model": "Superb",
     "year": [

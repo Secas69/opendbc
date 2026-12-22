@@ -22,17 +22,17 @@ uint32_t ignition_can_cnt = 0U;
 // previous message counter per ignition message, IGNITION_NO_COUNTER if none was seen yet
 static uint8_t prev_counter_rivian = IGNITION_NO_COUNTER;
 static uint8_t prev_counter_tesla = IGNITION_NO_COUNTER;
+static uint8_t prev_counter_tesla_legacy = IGNITION_NO_COUNTER;
 static uint8_t prev_counter_vw_meb = IGNITION_NO_COUNTER;
 static uint8_t prev_counter_psa[3] = {IGNITION_NO_COUNTER, IGNITION_NO_COUNTER, IGNITION_NO_COUNTER};
-static int prev_counter_tesla_legacy = -1;
 
 void ignition_can_reset(void) {
   ignition_can = false;
   ignition_can_cnt = 0U;
   prev_counter_rivian = IGNITION_NO_COUNTER;
   prev_counter_tesla = IGNITION_NO_COUNTER;
+  prev_counter_tesla_legacy = IGNITION_NO_COUNTER;
   prev_counter_vw_meb = IGNITION_NO_COUNTER;
-  prev_counter_tesla_legacy = -1;
   for (int i = 0; i < 3; i++) {
     prev_counter_psa[i] = IGNITION_NO_COUNTER;
   }
@@ -73,27 +73,6 @@ void ignition_can_hook(const CANPacket_t *msg) {
     prev_counter_tesla = counter;
   }
 
-  // Tesla Model S/X HW1 (AP1) exception - GTW_status on bus 0 or bus 1
-  if (((msg->bus == 0U) || (msg->bus == 1U)) && (msg->addr == 0x348U) && (GET_LEN(msg) == 8)) {
-    int counter = msg->data[6] & 0xFU;
-
-    if ((counter == ((prev_counter_tesla_legacy + 1) % 16)) && (prev_counter_tesla_legacy != -1)) {
-      // GTW_status->GTW_driveRailReq
-      ignition_can = (msg->data[0] & 0x1U) != 0U;
-      ignition_can_cnt = 0U;
-    }
-    prev_counter_tesla_legacy = counter;
-  }
-
-  // Tesla legacy body exception - bus 0 or bus 2. Only valid inside the tesla legacy safety mode:
-  // 0x201 is SDM1 on Tesla CAN but several other brands broadcast the same id on bus 0, and this
-  // rule latches ignition_can without any data check.
-  if ((safety_setup.current_safety_mode == SAFETY_TESLA_LEGACY) && ((msg->bus == 0U) || (msg->bus == 2U)) &&
-      (msg->addr == 0x201U) && (GET_LEN(msg) == 8)) {
-    ignition_can = true;
-    ignition_can_cnt = 0U;
-  }
-
   // Mazda exception
   if (msg_matches(msg, 0x9EU, 0U, 8U)) {
     ignition_can = (msg->data[0] >> 5) == 0x6U;
@@ -110,6 +89,27 @@ void ignition_can_hook(const CANPacket_t *msg) {
       ignition_can_cnt = 0U;
     }
     prev_counter_vw_meb = counter;
+  }
+
+  // Tesla Model S/X HW1 (AP1) exception: GTW_status on bus 0 or bus 1
+  if (msg_matches(msg, 0x348U, 0U, 8U) || msg_matches(msg, 0x348U, 1U, 8U)) {
+    uint8_t counter = msg->data[6] & 0xFU;
+
+    if ((prev_counter_tesla_legacy != IGNITION_NO_COUNTER) && (counter == ((prev_counter_tesla_legacy + 1U) % 16U))) {
+      // GTW_status->GTW_stateDriving
+      ignition_can = (msg->data[0] & 0x1U) != 0U;
+      ignition_can_cnt = 0U;
+    }
+    prev_counter_tesla_legacy = counter;
+  }
+
+  // Tesla body exception: bus 0 or bus 2. Only valid inside the tesla legacy safety mode:
+  // 0x201 is SDM1 on Tesla CAN but several other brands broadcast the same id on bus 0, and this
+  // rule latches ignition_can without any data check.
+  if ((safety_setup.current_safety_mode == SAFETY_TESLA_LEGACY) && ((msg->bus == 0U) || (msg->bus == 2U)) &&
+      (msg->addr == 0x201U) && (GET_LEN(msg) == 8)) {
+    ignition_can = true;
+    ignition_can_cnt = 0U;
   }
 
   // PSA exception, the BSI is on bus 2 and only reaches bus 0 while the relay is open

@@ -13,6 +13,9 @@ class TeslaFlagsSP(IntFlag):
   MADS_SCREEN_BUTTON_3_FINGER = 4
   MADS_SCREEN_BUTTON_4_FINGER = 8
   MADS_SCREEN_BUTTON_5_FINGER = 16
+  MADS_STALK = 32  # HW1: the cruise stalk switches steering (pull with cruise on, side button) and push ends everything
+  SET_SPEED_FOLLOW = 64  # HW1: openpilot presses the cruise stalk so the car's set speed follows the speed limit
+  AUTO_HEIGHT = 128  # HW1: the air suspension goes to a chosen height on the shifts into Park and from Park into Drive
 
 
 class MadsScreenButtonType:
@@ -27,3 +30,6 @@ class TeslaSafetyFlagsSP:
   MADS_SCREEN_BUTTON_3_FINGER = 2
   MADS_SCREEN_BUTTON_4_FINGER = 4
   MADS_SCREEN_BUTTON_5_FINGER = 8
+  MADS_STALK = 16
+  SET_SPEED_FOLLOW = 32
+  AUTO_HEIGHT = 64

@@ -397,8 +397,11 @@ class TestTeslaAngleControllerEngage(unittest.TestCase):
       steeringAngleDeg=measured_angle,
       vEgo=cls.V_EGO,
       gasPressed=False,
+      stockLkas=False,
     )
-    return SimpleNamespace(out=out, hands_on_level=0, das_control={"DAS_controlCounter": 0})
+    return SimpleNamespace(out=out, hands_on_level=0, das_control={"DAS_controlCounter": 0},
+                           autopark=False, ap_status={}, ap_status_ts=0,
+                           autopilot_off_msgs={"DAS_status2": ({}, 0), "DAS_warningMatrix3": ({}, 0)})
 
   @staticmethod
   def _extract_das_angle(can_sends) -> float:
