@@ -106,7 +106,7 @@ static bool tesla_legacy_ap_off_copy_valid(const CANPacket_t *msg, int n) {
 }
 
 // Auto Height (HW1): openpilot may send its own copy of the screen's 0x308 with a ride height in the first byte
-// (0x41 to 0x44). What we let through: the other seven bytes match one of the last two real frames, the screen
+// (0x41 to 0x44). What gets through: the other seven bytes match one of the last two real frames, the screen
 // itself is idle, the car is stopped in Park or stopped in Drive with the accelerator up, nothing is engaged, and no
 // more than a handful of copies go out per real frame.
 #define TESLA_LEGACY_HEIGHT_SCREEN_IDLE 0x40U
@@ -298,7 +298,7 @@ static void tesla_legacy_rx_hook(const CANPacket_t *msg) {
     }
 
     // HW1 Autopark/Summon: the AP1 ECU steers with ANGLE_CONTROL and drives with the APC states of
-    // DAS_control. HW1 has no DI_autoparkState, so its own commands tell us. Like stock LKAS, only a start
+    // DAS_control. HW1 has no DI_autoparkState, so its own commands are the sign. Like stock LKAS, only a start
     // while openpilot isn't engaged counts. It ends once the ECU has stopped and the car's cruise is off: after
     // APC_COMPLETE the ECU still holds the car on the brakes with cruise on until it is in Park, and a gap in
     // DAS_control there faults the cruise control.

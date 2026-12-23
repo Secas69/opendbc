@@ -9,11 +9,11 @@ gets asked for it on each shift.
 
 How the car asks: the screen keeps sending 0x308 ten times a second. Its first byte sits at 0x40, and while
 someone picks a height it reads 0x40 plus the height's number for about two seconds (Low is 1, Very High is 4;
-both seen in our logs). We do the same thing: take the screen's latest frame, put the height in the first byte,
-leave the other seven bytes alone, and send that for two seconds.
+both seen in the logs of a Model S HW1). The request copies that: the screen's latest frame with the height in the
+first byte and the other seven bytes untouched, sent for two seconds.
 
 When: going into Park, and going from Park into Drive. The car has to be stopped and openpilot off, and for Drive
-the accelerator up. We give up the moment any of that changes, the screen stops sending, or the driver picks a
+the accelerator up. The request stops the moment any of that changes, the screen stops sending, or the driver picks a
 height themselves. tesla_legacy.h refuses anything else on the panda side.
 """
 from opendbc.car import structs

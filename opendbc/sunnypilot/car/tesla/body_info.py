@@ -6,11 +6,11 @@ See the LICENSE.md file in the root directory for more details.
 
 Readouts for PitStop's Vehicle page on a Tesla HW1. Display only: nothing that drives the car looks at them.
 
-Everything here was already on the chassis bus; we only read it. The messages are listed without a rate, so a
+Everything here was already on the chassis bus and is only read. The messages are listed without a rate, so a
 missing one just leaves its fields empty and never raises a CAN error. Values older than a few seconds are dropped.
-Our own Model S (2026-12-21) is the reference for what each one looks like:
+A Model S HW1 logged on 2026-12-21 is the reference for what each one looks like:
 
-- cabin temperature from BODY_R1; that message's outside reading is always "not available" on our car, so the
+- cabin temperature from BODY_R1; that message's outside reading is always "not available" on that car, so the
   outside comes from GTW_ESP1
 - accelerator, motor torque and motor speed from DI_torque1
 - brake pedal travel from IBST_status, in mm: 0 with the foot off, mid teens for a firm stop

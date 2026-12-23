@@ -17,6 +17,7 @@ from opendbc.sunnypilot.car.tesla.autopilot_off_relay import AUTOPILOT_OFF_SIGNA
 from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP, TeslaSafetyFlagsSP
 from opendbc.sunnypilot.car.tesla.auto_height import AutoHeight, REQUEST_COPIES, heights_from_params
 from opendbc.sunnypilot.car.tesla.body_info import BodyInfo, country_code, picked_height
+from opendbc.sunnypilot.car.tesla.steer_handover import EASE_FRAMES, EASE_START, PUSH_FRAMES, QUIET_FRAMES, SteerHandover
 
 Ecu = CarParams.Ecu
 
@@ -831,3 +832,108 @@ class TestAutoHeightController(unittest.TestCase):
     _, cs_sp = CI.update([(1_010_000_000, [])])
     self.assertTrue(cs_sp.body.autoHeightEnabled)
     self.assertEqual("Waiting for a shift", cs_sp.body.autoHeightResult)
+
+
+class TestSteerHandover(unittest.TestCase):
+  def setUp(self):
+    self.h = SteerHandover()
+
+  def _run(self, frames, lat=True, torque=0.0):
+    return [self.h.update(lat, torque) for _ in range(frames)]
+
+  def test_quiet_hands_ease_in_right_away(self):
+    self._run(QUIET_FRAMES, lat=False)  # hands already quiet before the engage
+    out = self._run(EASE_FRAMES + 2)
+    self.assertTrue(all(steer for steer, _ in out))
+    shares = [share for _, share in out]
+    self.assertAlmostEqual(EASE_START, shares[0])
+    self.assertEqual(sorted(shares), shares)
+    self.assertEqual(1.0, shares[-1])
+
+  def test_waits_while_the_driver_turns(self):
+    self.assertFalse(any(steer for steer, _ in self._run(100, torque=1.5)))
+    out = self._run(QUIET_FRAMES)
+    self.assertFalse(any(steer for steer, _ in out[:-1]))
+    self.assertTrue(out[-1][0])
+    self.assertAlmostEqual(EASE_START, out[-1][1])
+
+  def test_firm_push_hands_the_wheel_back(self):
+    self._run(QUIET_FRAMES, lat=False)
+    self._run(EASE_FRAMES + 5)
+    out = self._run(PUSH_FRAMES, torque=2.5)
+    self.assertTrue(all(steer for steer, _ in out[:-1]))
+    self.assertFalse(out[-1][0])
+    self.assertFalse(any(steer for steer, _ in self._run(50, torque=1.2)))  # resting hands keep it waiting
+    out = self._run(QUIET_FRAMES)
+    self.assertTrue(out[-1][0])
+    self.assertAlmostEqual(EASE_START, out[-1][1])
+
+  def test_short_or_light_push_keeps_steering(self):
+    self._run(QUIET_FRAMES, lat=False)
+    self._run(EASE_FRAMES + 5)
+    self.assertTrue(all(steer for steer, _ in self._run(PUSH_FRAMES - 1, torque=3.0)))
+    self.assertTrue(all(steer for steer, _ in self._run(200, torque=1.8)))
+    self.assertEqual((True, 1.0), self.h.update(True, 0.0))
+
+  def test_disengage_resets(self):
+    self._run(QUIET_FRAMES, lat=False)
+    self._run(EASE_FRAMES + 5)
+    self.assertEqual((False, 1.0), self.h.update(False, 0.0))
+    self.assertAlmostEqual(EASE_START, self.h.update(True, 0.0)[1])
+
+
+class TestSteerHandoverController(unittest.TestCase):
+  def _controller(self, car, coop=True):
+    from opendbc.car import structs
+    CP = CarInterface.get_non_essential_params(car)
+    CP_SP = CarInterface.get_non_essential_params_sp(CP, car)
+    CP_SP.flags |= TeslaFlagsSP.MADS_STALK
+    if coop:
+      CP_SP.flags |= TeslaFlagsSP.COOP_STEERING
+    CI = CarInterface(CP, CP_SP)
+    CI.update([(1_000_000_000, [])])
+    return CI, structs
+
+  def _drive(self, CI, structs, frames, lat, want, torque=0.0, angle=0.0, v=3.0):
+    CC = structs.CarControl(latActive=lat)
+    CC.actuators.steeringAngleDeg = want
+    CI.CS.out.vEgoRaw = v
+    CI.CS.out.vEgo = v
+    CI.CS.out.steeringAngleDeg = angle
+    CI.CS.out.steeringTorque = torque
+    CI.CS.hands_on_level = 0
+    sent = []
+    for _ in range(frames):
+      actuators, _ = CI.CC.update(CC.as_reader(), structs.CarControlSP(), CI.CS, 0)
+      sent.append(actuators.steeringAngleDeg)
+    return sent
+
+  def test_hw1_eases_into_a_far_target(self):
+    CI, structs = self._controller(CAR.TESLA_MODEL_S_HW1)
+    self.assertIsNotNone(CI.CC.steer_handover)
+    self._drive(CI, structs, 40, False, 0.0)
+    sent = self._drive(CI, structs, 140, True, 30.0)[::2]  # steering frames
+    steps = [b - a for a, b in zip([0.0] + sent, sent, strict=False)]
+    self.assertLess(steps[0], 0.5)  # a gentle first move instead of the full 5 deg
+    self.assertLess(steps[2], steps[20])  # speeding up while it eases in
+    self.assertGreater(sum(1 for s in steps if s > 0.01), 20)  # about half a second for 30 deg, not 6 frames
+    self.assertAlmostEqual(30.0, sent[-1], delta=0.5)
+
+  def test_hw1_follows_the_wheel_while_pushed(self):
+    CI, structs = self._controller(CAR.TESLA_MODEL_S_HW1)
+    self._drive(CI, structs, 40, False, 0.0)
+    self._drive(CI, structs, 200, True, 10.0)
+    sent = self._drive(CI, structs, 30, True, 10.0, torque=2.5, angle=-5.0)
+    self.assertEqual(-5.0, sent[-1])
+
+  def test_other_teslas_unchanged(self):
+    CI, _ = self._controller(CAR.TESLA_MODEL_S_HW2)
+    self.assertIsNone(CI.CC.steer_handover)
+
+  def test_hw1_setting_off_steers_as_before(self):
+    CI, structs = self._controller(CAR.TESLA_MODEL_S_HW1, coop=False)
+    self.assertIsNone(CI.CC.steer_handover)
+    self._drive(CI, structs, 40, False, 0.0)
+    sent = self._drive(CI, structs, 4, True, 30.0)[::2]
+    self.assertEqual(0.0, sent[0])  # the angle steering anchor: the first active frame holds the measured angle
+    self.assertEqual(5.0, sent[1])  # the full rate step from the next frame

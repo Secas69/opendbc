@@ -1,7 +1,7 @@
 import numpy as np
 from opendbc.can import CANPacker
 from opendbc.car import Bus
-from opendbc.car.lateral import apply_steer_angle_limits_vm
+from opendbc.car.lateral import apply_steer_angle_limits_vm, get_max_angle_delta_vm
 from opendbc.car.interfaces import CarControllerBase
 from opendbc.car.tesla.teslacan import TeslaCAN
 from opendbc.car.tesla.teslacan_legacy import TeslaCANRaven
@@ -12,6 +12,7 @@ from opendbc.sunnypilot.car.tesla.set_speed_follow import SetSpeedFollowControll
 from opendbc.sunnypilot.car.tesla.ap_status_relay import ApStatusRelay
 from opendbc.sunnypilot.car.tesla.autopilot_off_relay import AutopilotOffRelay
 from opendbc.sunnypilot.car.tesla.auto_height import AutoHeight, heights_from_params
+from opendbc.sunnypilot.car.tesla.steer_handover import SteerHandover
 from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP
 
 
@@ -50,9 +51,13 @@ class CarController(CarControllerBase, CoopSteeringCarController):
 
     self.ap_status_relay = None
     self.autopilot_off_relay = None
+    self.steer_handover = None
     if CP.carFingerprint in (CAR.TESLA_MODEL_S_HW1, CAR.TESLA_MODEL_X_HW1):
       self.ap_status_relay = ApStatusRelay(CANPacker(dbc_names[Bus.party]))
       self.autopilot_off_relay = AutopilotOffRelay(CANPacker(dbc_names[Bus.party]))
+      # on HW1 the Cooperative Steering setting means this: ease in on engage, give the wheel back on a firm push
+      if CP_SP.flags & TeslaFlagsSP.COOP_STEERING:
+        self.steer_handover = SteerHandover()
 
     self.auto_height = AutoHeight() if CP_SP.flags & TeslaFlagsSP.AUTO_HEIGHT else None
 
@@ -67,13 +72,26 @@ class CarController(CarControllerBase, CoopSteeringCarController):
     lat_active = CC.latActive and CS.hands_on_level < 3
 
     if self.frame % 2 == 0:
+      # HW1: wait for quiet hands, ease in, and give the wheel back on a firm push
+      steer_active, rate_share = lat_active, 1.0
+      if self.steer_handover is not None:
+        steer_allowed, rate_share = self.steer_handover.update(lat_active, CS.out.steeringTorque)
+        steer_active = lat_active and steer_allowed
+
       # Angular rate limit based on speed
+      angle_last = self.apply_angle_last
       self.apply_angle_last = apply_steer_angle_limits_vm(actuators.steeringAngleDeg, self.apply_angle_last, CS.out.vEgoRaw, CS.out.steeringAngleDeg,
-                                                          lat_active, CarControllerParams, self.VM, lat_active_prev=self.lat_active_last)
-      self.lat_active_last = lat_active
+                                                          steer_active, CarControllerParams, self.VM, lat_active_prev=self.lat_active_last)
+      self.lat_active_last = steer_active
+      if steer_active and rate_share < 1.0:
+        full_step = min(get_max_angle_delta_vm(max(CS.out.vEgoRaw, 1), self.VM, CarControllerParams),
+                        CarControllerParams.ANGLE_LIMITS.MAX_ANGLE_RATE)
+        step = full_step * rate_share
+        self.apply_angle_last = float(np.clip(self.apply_angle_last, angle_last - step, angle_last + step))
+
       if self.CP.carFingerprint in LEGACY_CARS:
         cntr = (self.frame // 2) % 16
-        can_sends.append(self.tesla_can.create_steering_control(cntr, self.apply_angle_last, lat_active))
+        can_sends.append(self.tesla_can.create_steering_control(cntr, self.apply_angle_last, steer_active))
       else:
         can_sends.append(self.tesla_can.create_steering_control(self.apply_angle_last, lat_active, self.coop_steering.control_type))
 
