@@ -172,6 +172,8 @@ class CarStateSP:
   carGpsBearing: float = auto_field()
   carGpsAccuracy: float = auto_field()
   accFollowDistance: int = auto_field()
+  dasBlindSpotRearLeft: int = field(default=255)   # raw DAS_blindSpotRearLeft, 255 no fresh data
+  dasBlindSpotRearRight: int = field(default=255)  # raw DAS_blindSpotRearRight, 255 no fresh data
   body: 'CarStateSP.Body' = field(default_factory=lambda: CarStateSP.Body())
 
   @auto_dataclass

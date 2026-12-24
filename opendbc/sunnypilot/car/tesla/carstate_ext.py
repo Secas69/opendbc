@@ -27,6 +27,8 @@ STALK_DOWN = (8, 32)  # DN_2ND, DN_1ST
 
 HW1_CARS = (CAR.TESLA_MODEL_S_HW1, CAR.TESLA_MODEL_X_HW1)
 CAR_GPS_MAX_AGE_S = 3.  # both messages arrive at about 1Hz
+DAS_BLIND_SPOT_MAX_AGE_S = 1.  # AutopilotStatus arrives at about 10Hz
+DAS_BLIND_SPOT_SNA = 255
 
 # Blind spots from the ultrasonic parking sensors (PARK_sdiFront/PARK_sdiRear, 25Hz, cm, 500 = nothing, 511 = off).
 # Only the side facing sensors keep reading at speed, these are the ones used. Checked on a Model S HW1 only.
@@ -234,6 +236,7 @@ class CarStateExt:
       self.autopilot_off_msgs = {name: (copy.copy(cp_ap_party.vl[name]), cp_ap_party.ts_nanos[name][signal])
                                  for name, signal in AUTOPILOT_OFF_SIGNALS.items()}
       ret_sp.speedLimit = self.hw1_speed_limit(cp_ap_party, speed_units)
+      ret_sp.dasBlindSpotRearLeft, ret_sp.dasBlindSpotRearRight = self.hw1_das_blind_spots(cp_ap_party)
       return
     try:
       speed_limit = cp_ap_party.vl["DAS_status"]["DAS_fusedSpeedLimit"]
@@ -246,6 +249,17 @@ class CarStateExt:
           ret_sp.speedLimit = speed_limit * CV.MPH_TO_MS
     except (AssertionError, KeyError):
       pass
+
+  @staticmethod
+  def hw1_das_blind_spots(cp_ap_party: CANParser) -> tuple[int, int]:
+    """The car's own blind spot warning levels from AutopilotStatus (0x399), 255 when stale or missing."""
+    ts = cp_ap_party.ts_nanos["AutopilotStatus"]["DAS_statusCounter"]
+    if ts == 0 or (cp_ap_party._last_update_nanos - ts) * 1e-9 > DAS_BLIND_SPOT_MAX_AGE_S:
+      return DAS_BLIND_SPOT_SNA, DAS_BLIND_SPOT_SNA
+    levels = (int(cp_ap_party.vl["AutopilotStatus"]["DAS_blindSpotRearLeft"]),
+              int(cp_ap_party.vl["AutopilotStatus"]["DAS_blindSpotRearRight"]))
+    left, right = (level if 0 <= level <= 3 else DAS_BLIND_SPOT_SNA for level in levels)
+    return left, right
 
   @staticmethod
   def hw1_speed_limit(cp_ap_party: CANParser, speed_units: str | None) -> float:

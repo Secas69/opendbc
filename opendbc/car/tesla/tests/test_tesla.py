@@ -6,11 +6,12 @@ from types import SimpleNamespace
 from opendbc.car import gen_empty_fingerprint
 from opendbc.can import CANPacker
 from opendbc.can.parser import CANParser
+from opendbc.car.can_definitions import CanData
 from opendbc.car.structs import CarParams, CarParamsSP, CarState, CarStateSP as CarStateSP_
 from opendbc.car.tesla.interface import CarInterface
 from opendbc.car.tesla.fingerprints import FW_VERSIONS
 from opendbc.car.tesla.radar_interface import RADAR_START_ADDR
-from opendbc.car.tesla.values import CAR, LEGACY_CARS, TeslaSafetyFlags
+from opendbc.car.tesla.values import CANBUS, CAR, LEGACY_CARS, TeslaSafetyFlags
 from opendbc.sunnypilot.car.tesla.carstate_ext import CarStateExt
 from opendbc.sunnypilot.car.tesla.ap_status_relay import ApStatusRelay, ap_status_checksum
 from opendbc.sunnypilot.car.tesla.autopilot_off_relay import AUTOPILOT_OFF_SIGNALS, AutopilotOffRelay, das_status2_checksum
@@ -326,6 +327,69 @@ class TestBlindSpots(unittest.TestCase):
     self._step([self._frame("PARK_sdiFront", {"PARK_sdiFrontLeftCorner": 150}), self._frame("PARK_sdiRear")])
     for _ in range(3):
       self.assertEqual((False, False), self._step([], dt_ns=10_000_000))
+
+
+class TestDasBlindSpots(unittest.TestCase):
+  FRAME_NS = 100_000_000  # AutopilotStatus arrives at about 10Hz
+
+  def setUp(self):
+    self.CP = CarInterface.get_non_essential_params(CAR.TESLA_MODEL_S_HW1)
+    self.parser = CANParser("tesla_can", CarStateExt.get_ap_party_messages(self.CP), CANBUS.autopilot_party)
+    self.packer = CANPacker("tesla_can")
+    self.t = 1_000_000_000
+    self.counter = 0
+
+  def _step(self, levels=None, dt_ns=FRAME_NS):
+    self.t += dt_ns
+    frames = []
+    if levels is not None:
+      self.counter = (self.counter + 1) % 16
+      values = {"DAS_blindSpotRearLeft": levels[0], "DAS_blindSpotRearRight": levels[1], "DAS_statusCounter": self.counter}
+      dat = bytearray(self.packer.make_can_msg("AutopilotStatus", CANBUS.autopilot_party, values)[1])
+      dat[7] = ap_status_checksum(dat)
+      frames = [(0x399, bytes(dat), CANBUS.autopilot_party)]
+    self.parser.update([(self.t, frames)])
+    return CarStateExt.hw1_das_blind_spots(self.parser)
+
+  def test_default_is_no_data(self):
+    ret = CarStateSP_()
+    self.assertEqual((255, 255), (ret.dasBlindSpotRearLeft, ret.dasBlindSpotRearRight))
+
+  def test_levels(self):
+    for levels in ((0, 0), (1, 2), (2, 1), (3, 0)):
+      with self.subTest(levels=levels):
+        self.assertEqual(levels, self._step(levels))
+
+  def test_nothing_received(self):
+    self.assertEqual((255, 255), self._step(None))
+
+  def test_stale_frame(self):
+    self.assertEqual((1, 2), self._step((1, 2)))
+    self.assertEqual((1, 2), self._step(None, dt_ns=500_000_000))
+    self.assertEqual((255, 255), self._step(None, dt_ns=600_000_000))
+
+  def test_both_hw1_cars_parse_autopilot_status(self):
+    for candidate in (CAR.TESLA_MODEL_S_HW1, CAR.TESLA_MODEL_X_HW1):
+      self.assertIn("AutopilotStatus", [name for name, _ in CarStateExt.get_ap_party_messages(CarInterface.get_non_essential_params(candidate))])
+
+  def test_update_ext_publishes_the_fields(self):
+    for candidate in (CAR.TESLA_MODEL_S_HW1, CAR.TESLA_MODEL_X_HW1):
+      with self.subTest(candidate=candidate):
+        CP = CarInterface.get_non_essential_params(candidate)
+        CP_SP = CarInterface.get_params_sp(CP, candidate, gen_empty_fingerprint(), [], True, False, False)
+        interface = CarInterface(CP, CP_SP)
+        values = {"DAS_blindSpotRearLeft": 2, "DAS_blindSpotRearRight": 1, "DAS_statusCounter": 1, "DAS_fusedSpeedLimit": 0}
+        dat = bytearray(CANPacker("tesla_can").make_can_msg("AutopilotStatus", CANBUS.autopilot_party, values)[1])
+        dat[7] = ap_status_checksum(dat)
+        t = 1_000_000_000
+        _, cs_sp = interface.update([(t, [CanData(0x399, bytes(dat), CANBUS.autopilot_party)])])
+        self.assertEqual((2, 1), (cs_sp.dasBlindSpotRearLeft, cs_sp.dasBlindSpotRearRight))
+        _, cs_sp = interface.update([(t + 1_100_000_000, [])])
+        self.assertEqual((255, 255), (cs_sp.dasBlindSpotRearLeft, cs_sp.dasBlindSpotRearRight))
+    CP = CarInterface.get_non_essential_params(CAR.TESLA_MODEL_S_HW2)
+    CP_SP = CarInterface.get_params_sp(CP, CAR.TESLA_MODEL_S_HW2, gen_empty_fingerprint(), [], True, False, False)
+    _, cs_sp = CarInterface(CP, CP_SP).update([(1_000_000_000, [])])
+    self.assertEqual((255, 255), (cs_sp.dasBlindSpotRearLeft, cs_sp.dasBlindSpotRearRight))
 
 
 class TestHW1Autopark(unittest.TestCase):
