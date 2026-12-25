@@ -310,8 +310,41 @@ class TestBlindSpots(unittest.TestCase):
     close = [self._frame("PARK_sdiFront", {"PARK_sdiFrontRightCorner": 200}), self._frame("PARK_sdiRear")]
     self._step(close)
     self.assertEqual((False, True), self._step(close))
-    self.assertEqual((False, True), self._step(dt_ns=1_400_000_000))  # clear frames, still held
+    self.assertEqual((False, True), self._step(dt_ns=400_000_000))  # clear frames, still held
     self.assertEqual((False, False), self._step(dt_ns=200_000_000))
+
+  def test_hold_is_counted_from_the_sensor_frame(self):
+    # the parser keeps the last frame when the sensors stop: the hold must not restart on every car state update
+    close = [self._frame("PARK_sdiFront", {"PARK_sdiFrontLeftCorner": 150}), self._frame("PARK_sdiRear")]
+    self._step(close)
+    self.assertEqual((True, False), self._step(close))
+    self.assertEqual((True, False), self._step([], dt_ns=400_000_000))  # same frame, still fresh and held
+    self.assertEqual((False, False), self._step([], dt_ns=200_000_000))  # 0.6s after the frame: cleared
+
+  def test_hold_is_counted_from_the_last_close_frame(self):
+    # one sensor keeps sending clear frames while the other one's cached close reading is still fresh
+    close = [self._frame("PARK_sdiFront", {"PARK_sdiFrontLeftCorner": 150}), self._frame("PARK_sdiRear")]
+    self._step(close)
+    self.assertEqual((True, False), self._step(close))
+    clear_rear = [self._frame("PARK_sdiRear")]
+    for _ in range(11):  # 0.44s of clear rear frames, the cached front close is still fresh
+      seen = self._step(clear_rear)
+    self.assertEqual((True, False), seen)
+    self.assertEqual((False, False), self._step(clear_rear, dt_ns=80_000_000))  # 0.52s after the last close frame
+
+  def test_hold_never_moves_backwards(self):
+    # a cached close reading from the front must not pull the hold back after a newer close frame from the rear
+    self._step([self._frame("PARK_sdiFront", {"PARK_sdiFrontLeftCorner": 150}), self._frame("PARK_sdiRear")])  # t = 1.04s
+    clear_rear = [self._frame("PARK_sdiRear")]
+    for _ in range(10):  # 0.40s of clear rear frames, the cached front close keeps it confirmed
+      seen = self._step(clear_rear)
+    self.assertEqual((True, False), seen)  # t = 1.44s
+    close_rear = [self._frame("PARK_sdiRear", {"PARK_sdiRearLeftCorner": 150})]
+    self.assertEqual((True, False), self._step(close_rear))  # t = 1.48s, newest close frame
+    for _ in range(12):  # 0.48s of clear rear frames, the cached front close is still fresh until 1.54s
+      seen = self._step(clear_rear)
+    self.assertEqual((True, False), seen)  # t = 1.96s, still held from the 1.48s close frame
+    self.assertEqual((False, False), self._step(clear_rear))  # t = 2.00s, 0.52s after the last close frame
 
   def test_no_sensor_frames(self):
     self.assertEqual((False, False), self._step([]))  # never received: the parser's zeros must not count

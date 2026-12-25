@@ -41,7 +41,7 @@ BSM_SENSORS = {
 }
 BSM_MIN_CM, BSM_MAX_CM = 20, 300  # below 20 is not a real reading, 300 covers a car in the next lane
 BSM_CONFIRM_FRAMES = 2  # new sensor frames in a row that must see something, so one bad echo does nothing
-BSM_HOLD_S = 1.5  # keep the flag a little, the corner sensors don't see the middle of the car
+BSM_HOLD_S = 0.5  # keep the flag a little, the corner sensors don't see the middle of the car (about 12 frames at 25 Hz)
 BSM_MAX_AGE_S = 0.5  # older sensor frames count as nothing
 
 
@@ -69,7 +69,7 @@ class CarStateExt:
     self.stalk_up_prev = False
     self.stalk_down_prev = False
 
-    # blind spots, per side: last sensor frame time seen, close frames in a row, last time it was confirmed
+    # blind spots, per side: last sensor frame time seen, close frames in a row, newest confirmed close reading
     self.bsm_frame_ts = {side: 0 for side in BSM_SENSORS}
     self.bsm_close_frames = {side: 0 for side in BSM_SENSORS}
     self.bsm_seen_nanos = {side: 0 for side in BSM_SENSORS}
@@ -83,13 +83,15 @@ class CarStateExt:
 
   def update_blind_spot(self, side: str, cp_chassis: CANParser) -> bool:
     now = cp_chassis._last_update_nanos
-    frame_ts, close = 0, False
+    frame_ts, close_ts, close = 0, 0, False
     for msg, sig in BSM_SENSORS[side]:
       ts = cp_chassis.ts_nanos[msg][sig]
       if ts == 0 or (now - ts) * 1e-9 > BSM_MAX_AGE_S:
         continue
       frame_ts = max(frame_ts, ts)
-      close = close or BSM_MIN_CM <= cp_chassis.vl[msg][sig] <= BSM_MAX_CM
+      if BSM_MIN_CM <= cp_chassis.vl[msg][sig] <= BSM_MAX_CM:
+        close = True
+        close_ts = max(close_ts, ts)
 
     if frame_ts == 0:  # no fresh sensor data, nothing is seen
       self.bsm_close_frames[side] = 0
@@ -97,8 +99,10 @@ class CarStateExt:
       self.bsm_frame_ts[side] = frame_ts
       self.bsm_close_frames[side] = self.bsm_close_frames[side] + 1 if close else 0
 
-    if self.bsm_close_frames[side] >= BSM_CONFIRM_FRAMES:
-      self.bsm_seen_nanos[side] = now
+    if self.bsm_close_frames[side] >= BSM_CONFIRM_FRAMES and close_ts > self.bsm_seen_nanos[side]:
+      # only advance with the newest confirmed close reading's own time: cached readings and clear frames
+      # from another sensor neither restart nor shorten the hold
+      self.bsm_seen_nanos[side] = close_ts
     seen = self.bsm_seen_nanos[side]
     return seen != 0 and (now - seen) * 1e-9 <= BSM_HOLD_S
 
