@@ -443,6 +443,7 @@ typedef struct {
   bool tesla_legacy_hw3;
   bool tesla_legacy_hw1_stock_long;  // HW1 with the stock ACC driving: only cancel may be sent
   bool tesla_legacy_mads_stalk;
+  bool tesla_legacy_coop_steering;
   bool tesla_legacy_set_speed_follow;
   bool tesla_legacy_auto_height;
   uint32_t tesla_legacy_chassis_bus;

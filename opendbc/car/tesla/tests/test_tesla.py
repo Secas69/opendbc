@@ -13,6 +13,7 @@ from opendbc.car.tesla.fingerprints import FW_VERSIONS
 from opendbc.car.tesla.radar_interface import RADAR_START_ADDR
 from opendbc.car.tesla.values import CANBUS, CAR, LEGACY_CARS, TeslaSafetyFlags
 from opendbc.sunnypilot.car.tesla.carstate_ext import CarStateExt
+from opendbc.sunnypilot.car.interfaces import _initialize_coop_steering
 from opendbc.sunnypilot.car.tesla.ap_status_relay import ApStatusRelay, ap_status_checksum
 from opendbc.sunnypilot.car.tesla.autopilot_off_relay import AUTOPILOT_OFF_SIGNALS, AutopilotOffRelay, das_status2_checksum
 from opendbc.sunnypilot.car.tesla.values import TeslaFlagsSP, TeslaSafetyFlagsSP
@@ -177,6 +178,22 @@ class TestMadsStalk(unittest.TestCase):
     self.assertEqual([(lkas, True)], step(0, side_button=0))
     self.assertEqual([(lkas, False), (accel, True)], step(4, side_button=0))
     self.assertEqual([(cancel, True), (accel, False)], step(1, side_button=0))
+
+
+class TestCoopSteering(unittest.TestCase):
+  def _params_sp(self, coop_steering):
+    CP = CarParams()
+    CP.brand = "tesla"
+    CP_SP = CarParamsSP()
+    _initialize_coop_steering(CP, CP_SP, {"TeslaCoopSteering": coop_steering})
+    return CP_SP
+
+  def test_safety_flag_follows_coop_steering(self):
+    for value, expected in (("1", True), ("0", False)):
+      with self.subTest(value=value):
+        CP_SP = self._params_sp(value)
+        self.assertEqual(expected, bool(CP_SP.flags & TeslaFlagsSP.COOP_STEERING))
+        self.assertEqual(expected, bool(CP_SP.safetyParam & TeslaSafetyFlagsSP.COOP_STEERING))
 
 
 class TestHW1Longitudinal(unittest.TestCase):

@@ -200,8 +200,10 @@ static void tesla_legacy_rx_hook(const CANPacket_t *msg) {
 
     // Disengage on normal user override, or if high angle rate fault from user overriding extremely quickly
     const bool wheel_disengage = (hands_on_level >= 3) || ((eac_status == 0) && (eac_error_code == 9));
-    if (safety_setup.tesla_legacy_mads_stalk) {
-      // HW1 stalk scheme: only steering ends, cruise stays
+    const bool steering_ends_only = safety_setup.tesla_legacy_mads_stalk &&
+                                    (safety.m_mads_state.system_enabled || safety_setup.tesla_legacy_coop_steering);
+    if (steering_ends_only) {
+      // HW1 stalk scheme (MADS or Cooperative Steering): only steering ends, cruise stays
       if (wheel_disengage && !safety.tesla_legacy_wheel_disengage_prev) {
         mads_exit_controls(MADS_DISENGAGE_REASON_STEERING_DISENGAGE);
       }
@@ -517,6 +519,7 @@ static safety_config tesla_legacy_init(uint16_t param) {
   const uint16_t TESLA_PARAM_SP_MADS_STALK = 16;
   const uint16_t TESLA_PARAM_SP_SET_SPEED_FOLLOW = 32;
   const uint16_t TESLA_PARAM_SP_AUTO_HEIGHT = 64;
+  const uint16_t TESLA_PARAM_SP_COOP_STEERING = 256;
 
   // Extract flags
   safety_setup.tesla_legacy_external_panda = GET_FLAG(param, TESLA_FLAG_EXTERNAL_PANDA);
@@ -531,6 +534,7 @@ static safety_config tesla_legacy_init(uint16_t param) {
   }
   safety_setup.tesla_legacy_hw1_stock_long = safety_setup.tesla_legacy_hw1 && !GET_FLAG(param, TESLA_FLAG_LONG_CONTROL);
   safety_setup.tesla_legacy_mads_stalk = safety_setup.tesla_legacy_hw1 && GET_FLAG(safety_setup.current_safety_param_sp, TESLA_PARAM_SP_MADS_STALK);
+  safety_setup.tesla_legacy_coop_steering = safety_setup.tesla_legacy_hw1 && GET_FLAG(safety_setup.current_safety_param_sp, TESLA_PARAM_SP_COOP_STEERING);
   safety_setup.tesla_legacy_set_speed_follow = safety_setup.tesla_legacy_hw1 && GET_FLAG(safety_setup.current_safety_param_sp, TESLA_PARAM_SP_SET_SPEED_FOLLOW);
   safety_setup.tesla_legacy_auto_height = safety_setup.tesla_legacy_mads_stalk && GET_FLAG(safety_setup.current_safety_param_sp, TESLA_PARAM_SP_AUTO_HEIGHT);
 

@@ -537,13 +537,13 @@ class TestTeslaLegacyHW1MadsStalk(unittest.TestCase):
   STALK_IDLE, STALK_FWD, STALK_RWD = 0, 1, 2
   UNAVAILABLE, NOT_PRESSED, PRESSED = -1, 0, 1
 
-  def _init_safety(self, param_sp, hw=TeslaSafetyFlags.FLAG_HW1):
+  def _init_safety(self, param_sp, hw=TeslaSafetyFlags.FLAG_HW1, mads=True):
     self.safety = libsafety_py.libsafety
     self.safety.set_current_safety_param_sp(param_sp)
     self.assertEqual(0, self.safety.set_safety_hooks(CarParams.SafetyModel.teslaLegacy, int(hw)))
     self.safety.init_tests()
     self.safety.set_mads_button_press(self.UNAVAILABLE)
-    self.safety.set_mads_params(True, False, False)
+    self.safety.set_mads_params(mads, False, False)
     self.safety.set_heartbeat_engaged_mads(True)
 
   def setUp(self):
@@ -660,6 +660,25 @@ class TestTeslaLegacyHW1MadsStalk(unittest.TestCase):
     self.assertTrue(self.safety.get_controls_allowed())
     self._wheel(3)
     self.assertFalse(self.safety.get_controls_allowed())
+
+  def test_wheel_turn_ends_everything_with_mads_off(self):
+    # MADS off and no Cooperative Steering: a firm wheel turn ends everything as before the stalk scheme
+    self._init_safety(TeslaSafetyFlagsSP.MADS_STALK, mads=False)
+    self._cruise(False)
+    self._cruise(True)
+    self.assertTrue(self.safety.get_controls_allowed())
+    self._wheel(3)
+    self.assertFalse(self.safety.get_controls_allowed())
+
+  def test_wheel_turn_ends_steering_only_with_coop_steering_and_mads_off(self):
+    self._init_safety(TeslaSafetyFlagsSP.MADS_STALK | TeslaSafetyFlagsSP.COOP_STEERING, mads=False)
+    self._cruise(False)
+    self._cruise(True)
+    self.assertTrue(self.safety.get_controls_allowed())
+    self.safety.set_controls_allowed_lateral(True)
+    self._wheel(3)
+    self.assertFalse(self.safety.get_controls_allowed_lateral())
+    self.assertTrue(self.safety.get_controls_allowed())
 
   def test_wrong_bus_ignored(self):
     self._cruise(True)

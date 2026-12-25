@@ -33,3 +33,4 @@ class TeslaSafetyFlagsSP:
   MADS_STALK = 16
   SET_SPEED_FOLLOW = 32
   AUTO_HEIGHT = 64
+  COOP_STEERING = 256  # HW1: a firm wheel turn gives the wheel back instead of ending everything
